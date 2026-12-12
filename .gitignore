@@ -1,4 +1,5 @@
 .agents/
+__pycache__/
 _site/
 .env*
 !.env.example
