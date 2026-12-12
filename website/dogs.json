@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-12",
+  "year": "2026",
+  "totals": {
+    "10019": 1379,
+    "10036": 918
+  },
+  "labels": [
+    [
+      "Unknown",
+      113
+    ],
+    [
+      "Chihuahua",
+      100
+    ],
+    [
+      "French Bulldog",
+      82
+    ],
+    [
+      "Labrador Retriever Crossbreed",
+      77
+    ],
+    [
+      "Labrador Retriever",
+      67
+    ],
+    [
+      "Chihuahua Crossbreed",
+      62
+    ],
+    [
+      "Yorkshire Terrier",
+      62
+    ],
+    [
+      "Goldendoodle",
+      56
+    ],
+    [
+      "Golden Retriever",
+      55
+    ],
+    [
+      "Poodle Crossbreed",
+      54
+    ],
+    [
+      "Maltese",
+      47
+    ],
+    [
+      "Shiba Inu",
+      44
+    ]
+  ]
+}

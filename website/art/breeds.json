@@ -1,0 +1,5 @@
+{
+  "dog": ["American Pit Bull Terrier (Pit Bull)", "Beagle", "Boston Terrier", "Cavalier King Charles Spaniel", "Chihuahua", "Chihuahua Crossbreed", "Cockapoo", "Dachshund", "French Bulldog", "German Shepherd Dog", "Golden Retriever", "Goldendoodle", "Havanese", "Jack Russell Terrier", "Labradoodle", "Labrador Retriever", "Labrador Retriever Crossbreed", "Maltese", "Maltipoo", "Miniature Schnauzer", "Pit Bull Mix", "Pomeranian", "Poodle", "Poodle Crossbreed", "Pug", "Shiba Inu", "Shih Tzu", "Shih Tzu Crossbreed", "Yorkshire Terrier (Yorkie)"],
+  "cat": ["Abyssinian", "American Shorthair", "Bengal", "Birman", "British Shorthair", "Burmese", "Devon Rex", "Domestic Longhair (DLH)", "Domestic Medium Hair (DMH)", "Domestic Shorthair (DSH)", "Exotic Shorthair", "Maine Coon", "Norwegian Forest Cat", "Oriental Shorthair", "Persian", "Ragdoll", "Russian Blue", "Scottish Fold", "Siamese", "Sphynx"],
+  "other": ["Mixed breed", "Other", "Unknown"]
+}

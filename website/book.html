@@ -1,0 +1,20 @@
+<form action="@action" method="post" id="request" data-mode="@mode">
+  <p>For visits in <b>Hell’s Kitchen only</b>. Wait for a reply to confirm your date and total. Please leave out medical details, building codes and your full address.</p>
+  <label>Your name<input name="name" required maxlength="90" autocomplete="name"></label>
+  <div class="pair">
+    <label>Contact by<select name="method"><option value="text">Text message</option><option value="phone">Phone call</option><option value="email">Email</option></select></label>
+    <label><span id="channel">Phone number or email</span><input required name="contact" maxlength="254" autocomplete="tel"></label>
+    <label>Who is the visit for?<select name="species"><option value="dog">Dog</option><option value="cat">Cat</option><option value="both">Dogs and cats</option></select></label>
+    <label>Service<select name="service"><option value="vaccine">One vaccine</option><option value="multiple">Multiple vaccines or pets</option><option value="chip">Microchipping</option><option value="unsure">Help me decide</option></select></label>
+  </div>
+  <output id="quote" aria-live="polite"></output>
+  <label>Preferred days or times (optional)<input name="timing" maxlength="100" placeholder="For example, Tuesday afternoon"></label>
+  <label>What else should we know? (optional)<textarea name="message" rows="3" maxlength="500"></textarea></label>
+  <label>How did you find us? (optional)<select name="source"><option value="">Select a source</option><option>Google</option><option>Maps</option><option>AI assistant</option><option>Yelp</option><option>Bing</option><option>Social</option><option>Referral</option><option>Other</option></select></label>
+  <input type="hidden" name="area" value="Hell’s Kitchen">
+  <input name="_honey" tabindex="-1" autocomplete="off" hidden>
+  <label class="check"><input name="consent" value="yes" required type="checkbox"> I confirm the visit is in Hell’s Kitchen and agree to PetVax contacting me about this request.</label>
+  <p class="fine">@provider <a href="/privacy/">Privacy</a></p>
+  <div id="result" role="alert" tabindex="-1"></div>
+  <button class="button" type="submit" @lock>Request an appointment</button>
+</form>
