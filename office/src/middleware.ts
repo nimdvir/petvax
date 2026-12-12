@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = [/^\/login/, /^\/auth\//, /^\/f\//, /^\/api\/public\//, /^\/verify\//];
+const PUBLIC_PATHS = [/^\/visit\.svg$/, /^\/login/, /^\/auth\//, /^\/f\//, /^\/api\/public\//, /^\/verify\//];
 
 export async function middleware(request: NextRequest) {
   // Branch deployments must be explicitly bound to an isolated synthetic database.

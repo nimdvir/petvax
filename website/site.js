@@ -1,26 +1,124 @@
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const loader = document.querySelector('#loading');
+const primary = loader.dataset.animation;
 const frame = document.querySelector('#visit');
-if (frame) {
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const toggle = document.querySelector('#motion');
-  const still = frame.src;
-  let paused = false;
-  function show(playing) {
-    frame.src = playing ? frame.dataset.animation : still;
-    toggle.textContent = playing ? 'Pause animation' : 'Play animation';
-    toggle.hidden = false;
-  }
-  toggle.onclick = () => {
-    paused = frame.src !== still;
-    show(!paused);
+const toggle = document.querySelector('#motion');
+let paused = false;
+const plays = () => !paused && !motion.matches && !document.hidden && !navigator.connection?.saveData;
+
+// URLs come only from the build manifest. Never insert third-party SVG markup.
+function display(img, animate) {
+  const src = animate && !img.dataset.failed ? img.dataset.animation : img.dataset.still;
+  if (img.getAttribute('src') === src) return;
+  img.onerror = () => {
+    if (src === img.dataset.still) {
+      img.style.visibility = 'hidden';
+      return;
+    }
+    img.dataset.failed = 'true';
+    display(img, false);
   };
-  motion.onchange = () => show(!paused && !motion.matches);
-  frame.onerror = () => {
-    frame.onerror = null;
-    frame.src = still;
-    toggle.hidden = true;
-  };
-  show(!motion.matches);
+  img.src = src;
 }
+function artwork(url, poster, width, height) {
+  const img = new Image(width, height);
+  img.alt = '';
+  img.referrerPolicy = 'no-referrer';
+  img.decoding = 'async';
+  img.fetchPriority = 'low';
+  img.dataset.animation = url;
+  img.dataset.still = poster;
+  return img;
+}
+
+let start, stop;
+function finishLoading() {
+  clearTimeout(start);
+  clearTimeout(stop);
+  loader.hidden = true;
+  loader.querySelector('img')?.remove();
+}
+function loading(label) {
+  finishLoading();
+  start = setTimeout(() => {
+    const img = artwork(primary, '/assets/visit.svg', 80, 45);
+    loader.querySelector('span').textContent = label;
+    loader.append(img);
+    loader.hidden = false;
+    display(img, plays());
+    stop = setTimeout(finishLoading, 4200);
+  }, 300);
+}
+if (document.readyState !== 'complete') {
+  loading('Loading PetVax…');
+  window.addEventListener('load', finishLoading, {once:true});
+}
+window.addEventListener('pageshow', finishLoading);
+
+const visible = new Set();
+function refreshArt() {
+  const play = plays();
+  const busy = loader.querySelector('img');
+  if (busy && !play) display(busy, false);
+  if (!frame) return;
+  toggle.hidden = motion.matches || !!navigator.connection?.saveData;
+  toggle.textContent = paused ? 'Play animations' : 'Pause animations';
+  // Animate only the illustration closest to the reader's current section.
+  let active, nearest = Infinity;
+  for (const img of visible) {
+    const box = img.getBoundingClientRect();
+    const distance = Math.abs(box.top + box.height / 2 - innerHeight / 2);
+    if (distance < nearest) {
+      nearest = distance;
+      active = img;
+    }
+  }
+  for (const img of visible) display(img, play && img === active);
+}
+if (frame) {
+  frame.dataset.still = frame.getAttribute('src');
+  frame.dataset.animation = primary;
+  toggle.onclick = () => { paused = !paused; refreshArt(); };
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const {target, intersectionRatio} of entries) {
+        if (intersectionRatio >= 0.15) visible.add(target);
+        else {
+          visible.delete(target);
+          if (target.hasAttribute('src')) display(target, false);
+        }
+      }
+      refreshArt();
+    }, {threshold:0.15});
+    observer.observe(frame);
+    let settled;
+    window.addEventListener('scroll', () => {
+      clearTimeout(settled);
+      settled = setTimeout(refreshArt, 120);
+    }, {passive:true});
+    const hero = document.querySelector('[data-dogs]');
+    if (hero) {
+      const dogs = JSON.parse(hero.dataset.dogs);
+      let first = Math.floor(Math.random() * dogs.length);
+      try {
+        const previous = sessionStorage.getItem('petvax.dog');
+        if (previous !== null && /^\d$/.test(previous)) first = (Number(previous) + 1) % dogs.length;
+        sessionStorage.setItem('petvax.dog', first);
+      } catch { /* Storage is optional. */ }
+      document.querySelectorAll('.mascot').forEach((slot, i) => {
+        const index = (first + i * 3) % dogs.length;
+        const img = artwork(dogs[index], '/assets/dog-' + (index + 1) + '.svg', 120, 90);
+        slot.append(img);
+        observer.observe(img);
+      });
+    }
+  } else {
+    visible.add(frame);
+  }
+  refreshArt();
+}
+motion.addEventListener('change', refreshArt);
+document.addEventListener('visibilitychange', refreshArt);
 const search = document.querySelector('#find');
 if (search) {
   search.oninput = () => {
@@ -53,6 +151,9 @@ if (form) {
   f.service.onchange = f.species.onchange = updatePrice;
   updateContact();
   updatePrice();
+  if (form.dataset.mode === 'legacy') {
+    form.addEventListener('submit', () => loading('Sending your request…'));
+  }
   if (form.dataset.mode === 'office') {
     let key = crypto.randomUUID();
     button.disabled = false;
@@ -65,6 +166,7 @@ if (form) {
       if (['gbp','yelp','bing','chatgpt','google','instagram','referral'].includes(src)) payload.utm = src;
       button.disabled = true;
       result.textContent = 'Sending…';
+      loading('Sending your request…');
       const fields = Array.from(form.querySelectorAll('input, textarea, select'));
       fields.forEach(el => el.disabled = true);
       try {
@@ -87,6 +189,8 @@ if (form) {
         }
       } catch {
         result.textContent = 'We could not confirm receipt. Retry here with the same details or call us.';
+      } finally {
+        finishLoading();
       }
       fields.forEach(el => el.disabled = false);
       button.disabled = false;

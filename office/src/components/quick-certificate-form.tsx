@@ -1,4 +1,5 @@
 "use client";
+import { PetVaxLoading } from "./petvax-loading";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { ProductOption } from "@/components/vaccine-form";
@@ -120,7 +121,7 @@ export function QuickCertificateForm({ products, today, preselected, canSign }: 
       {hasExpiredLot && <p className="text-sm font-semibold text-red-700" role="alert">Check the expired vial date before creating the certificate.</p>}
       <button type="submit" disabled={!canSign || chosen.length === 0 || pending || hasExpiredLot}
         className="w-full rounded-lg bg-brand-700 px-4 py-3.5 text-base font-semibold text-white shadow-sm hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
-        {pending ? "Creating certificate…" : <>Sign &amp; create certificate{chosen.length ? ` (${chosen.length} vaccine${chosen.length === 1 ? "" : "s"})` : ""}</>}
+        {pending ? <PetVaxLoading label="Creating certificate…" /> : <>Sign &amp; create certificate{chosen.length ? ` (${chosen.length} vaccine${chosen.length === 1 ? "" : "s"})` : ""}</>}
       </button>
     </div>
   );

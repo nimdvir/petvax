@@ -38,8 +38,23 @@ for mode in ('legacy','office','preview'):
     subprocess.run([sys.executable,'website/build.py'],env={**os.environ,'PETVAX_BOOKING':mode},check=True)
     routes={urlsplit(e.text).path for e in ElementTree.parse(out/'sitemap.xml').iterfind('.//{*}loc')}
     files={f.relative_to(out).as_posix() for f in out.rglob('*') if f.is_file()}
-    assert all(f.split('.')[-1] in {'html','xml','txt','js','jpg','jpeg','css'} or f in {'CNAME','.petvax-build'} for f in files)
+    assert all(f.split('.')[-1] in {'html','xml','txt','js','jpg','jpeg','css','svg'} or f in {'CNAME','.petvax-build'} for f in files)
     assert not any(f.startswith(('office/','.agents/','media/','index-')) for f in files)
+    art=json.loads(Path('office/src/lib/animations.json').read_text())
+    assert len(set(art['dogs']))==len(art['dogs'])==10
+    assert all(urlsplit(u).netloc=='res.cloudinary.com' and u.startswith('https://') and u.endswith('.svg')
+               for u in [art['main'],*art['dogs']])
+    home=(out/'index.html').read_text()
+    assert home.count('class="mascot"')==4 and all(u in home for u in art['dogs'])
+    for i,url in enumerate([art['main'],*art['dogs']]):
+        if i: assert f'/petvax/{i:02}-dog-' in url
+        name=f'dog-{i}.svg' if i else 'visit.svg'
+        svg=ElementTree.parse(out/'assets'/name).getroot()
+        assert svg.attrib['viewBox']==('0 0 640 480' if i else '0 0 560 315')
+        ns='{http://www.w3.org/2000/svg}'
+        assert [el.tag for el in svg.iter()]==[ns+'svg',ns+'image']
+        assert svg[0].attrib['href'].startswith('data:image/jpeg;base64,')
+        assert set(svg[0].attrib)=={'width','height','href'}
     docs={}
     for route in routes:
         filename=route[1:]+('index.html' if route.endswith('/') else '')

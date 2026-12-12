@@ -32,8 +32,14 @@ shutil.copyfile(root/'CNAME',out/'CNAME')
 index=(root/'index.html').read_text()
 gtm='' if preview else re.search('<!-- Google Tag Manager -->.*?<!-- End Google Tag Manager -->',index,re.S)[0]
 tracking='' if preview else '<noscript><iframe title="Tag manager" src="https://www.googletagmanager.com/ns.html?id=GTM-NHCC2BZN" hidden></iframe></noscript>'
-animation='https://res.cloudinary.com/dkndq6lyz/image/upload/v1797095345/petvax/petvax-from-video_c3fbwv.svg'
-portrait=f'<figure><img src="/assets/visit.jpg" alt="Michael with two small dogs" width="560" height="315" id="visit" data-animation="{animation}"><button hidden id="motion" type="button">Play animation</button></figure>'
+art=json.loads((root/'office/src/lib/animations.json').read_text())
+shutil.copyfile(root/'office/public/visit.svg',out/'assets/visit.svg')
+for i in range(1,len(art['dogs'])+1):
+    name=f'dog-{i}.svg'
+    shutil.copyfile(here/'stills'/name,out/'assets'/name)
+loader=f'<div id="loading" role="status" hidden data-animation="{esc(art["main"])}"><span></span></div>'
+portrait='<figure><img src="/assets/visit.svg" alt="Michael with two small dogs" width="560" height="315" id="visit"><figcaption><button hidden id="motion" type="button">Play animations</button></figcaption></figure>'
+accent='<span class="mascot" aria-hidden="true"></span>'
 cta='<a href="/book.html" class="button">Request a visit</a>'
 actions=f'<div class="actions">{cta}<a href="sms:{phone}">Text PetVax</a><a href="tel:{phone}">Call (347) 644-0551</a></div>'
 pages['/guides/leptospirosis-nyc/']=('Leptospirosis vaccination in NYC',
@@ -79,15 +85,15 @@ def home():
         ('dog-vaccinations','Dog vaccines','Plan for boosters, a new puppy or a daycare deadline.'),
         ('cat-vaccinations','Cat vaccines','Keep your cat in familiar surroundings for the visit.'),
         ('microchipping','Microchipping','Check existing records and ask about chip registration.')],1))
-    return f"""<div class="hero"><div><span class="eyebrow">House calls · Manhattan, NYC</span>
+    return f"""<div class="hero" data-dogs="{esc(json.dumps(art['dogs']))}"><div><span class="eyebrow">House calls · Manhattan, NYC</span>
     <h1>{pages['/'][0]}</h1><p>{price} includes a home visit and one vaccine for your dog or cat.</p>{actions}</div>{portrait}</div>
-    <div class="strip"><strong>Hell’s Kitchen only</strong><span>Unsure whether we visit your block?</span><a href="/service-area/">Check the service area →</a></div>
-    <section id="services"><p class="eyebrow">Our services</p><h2>Care in familiar surroundings</h2><div class="cards">{cards}</div></section>
+    <div class="strip"><strong>{accent}Hell’s Kitchen only</strong><span>Unsure whether we visit your block?</span><a href="/service-area/">Check the service area →</a></div>
+    <section id="services"><p class="eyebrow">Our services</p><h2 class="accented">Care in familiar surroundings{accent}</h2><div class="cards">{cards}</div></section>
     <section class="tint" id="about"><h2>How a visit with Michael works</h2>
     <ol><li>Request a visit and tell us about your dog or cat.</li><li>Confirm a time and price with PetVax. Gather any previous records.</li><li>Meet at home, review the plan and ask about follow-up paperwork.</li></ol>
     {link('/about/')} · {link('/service-area/hells-kitchen/')}</section>
-    <section id="schedules"><h2>Before you book</h2>{questions(5)}<p>{link('/faq/')}</p></section>
-    <section id="contact-form"><h2>Ready for a house call?</h2><p>Serving {area} only. Text us your cross streets if you are unsure.</p>{actions}</section>"""
+    <section id="schedules"><h2 class="accented">Before you book{accent}</h2>{questions(5)}<p>{link('/faq/')}</p></section>
+    <section id="contact-form"><h2 class="accented">Ready for a house call?{accent}</h2><p>Serving {area} only. Text us your cross streets if you are unsure.</p>{actions}</section>"""
 refs={'/services/rabies-vaccination/':('https://www.nyc.gov/site/doh/health/health-topics/rabies.page','NYC Health on rabies'),'/guides/leptospirosis-nyc/':('https://www.aaha.org/resources/2022-aaha-canine-vaccination-guidelines/','AAHA canine vaccination guidelines')}
 def body(path):
     title,desc,sections=pages[path]
@@ -133,7 +139,7 @@ for path,(title,desc,_) in pages.items():
 <header><a class="brand" href="/">PetVax</a><nav aria-label="Main"><a href="/#services">Services</a><a href="/pricing/">Pricing</a><a href="/about/">Michael</a><a href="/service-area/">Area</a><a href="/faq/">FAQ</a></nav>{cta}</header>
 <main id="main">{body(path)}<details><summary>Pet owner guides and records</summary><ul>{guides}</ul></details></main>
 <footer><p><b>PetVax · {area}, NYC</b><br>For emergencies, contact an emergency animal hospital.</p>
-<nav aria-label="Footer"><a href="/contact/">Contact</a><a href="tel:{phone}">(347) 644-0551</a><a href="/privacy/">Privacy</a></nav></footer>{mobile}</body></html>""")
+<nav aria-label="Footer"><a href="/contact/">Contact</a><a href="tel:{phone}">(347) 644-0551</a><a href="/privacy/">Privacy</a></nav></footer>{mobile}{loader}</body></html>""")
 for file in root.glob('confirmation*.html'):
     # Preserve legacy URLs without implying that a click reached the practice.
     msg='Request submitted. Wait for PetVax to confirm the visit.' if file.name=='confirmation-booking.html' else 'Please contact PetVax to confirm your visit.'

@@ -1,4 +1,5 @@
 "use client";
+import { PetVaxLoading } from "./petvax-loading";
 import { BreedOptions } from "./breed-options";
 import { useCallback, useMemo, useState } from "react";
 import type { AnswerGroup, FormField, FormSchema } from "@/lib/forms/schema";
@@ -314,7 +315,7 @@ export function FormRenderer({ schema, consentText, title, description, endpoint
       </div>
       <button type="submit" disabled={status === "sending"}
         className="w-full rounded-xl bg-brand-700 py-4 text-lg font-semibold text-white shadow hover:bg-brand-800 disabled:opacity-60">
-        {status === "sending" ? "Sending…" : schema.submitLabel ?? "Submit"}
+        {status === "sending" ? <PetVaxLoading label="Sending…" /> : schema.submitLabel ?? "Submit"}
       </button>
     </form>
   );
