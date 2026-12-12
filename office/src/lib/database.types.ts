@@ -12,9 +12,9 @@ export type Database = {
         Insert: never; Update: never; Relationships: [];
       };
       visit_leads: {
-        Row: { id:string; created_at:string; updated_at:string; name:string; method:"phone"|"text"|"email"; contact:string; species:string; service:string; message:string; timing:string; source:string; utm:string; consent_version:string; status:string };
+        Row: { id:string; created_at:string; updated_at:string; name:string; method:"phone"|"text"|"email"; contact:string; species:string; service:string; message:string; timing:string; source:string; utm:string; consent_version:string; appointment_id:string|null; status:string };
         Insert: never;
-        Update: { status:string };
+        Update: { status?:string; appointment_id?:string|null };
         Relationships: [];
       };
       lead_notifications: {
@@ -1568,6 +1568,10 @@ export type Database = {
       };
     };
     Views: {
+      request_outcomes: {
+        Row:{channel:string; requests:number; linked:number; confirmed:number; completed:number};
+        Relationships:[];
+      };
       followup_queue: {
         Row:{vaccination_id:string;pet_id:string;owner_id:string;next_due_on:string;days_before:number;review_on:string};
         Relationships:[];

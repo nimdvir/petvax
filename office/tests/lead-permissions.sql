@@ -21,18 +21,31 @@ do $$ begin
   assert not has_function_privilege('anon','public.receive_visit_lead(jsonb)','EXECUTE');
   assert not has_function_privilege('authenticated','public.claim_lead_notification()','EXECUTE');
   assert not has_table_privilege('anon','public.visit_leads','SELECT');
+  assert not has_table_privilege('anon','public.request_outcomes','SELECT');
   assert not has_column_privilege('authenticated','public.visit_leads','contact','UPDATE');
   assert not exists(select from public.audit_events where table_name='visit_leads' and details::text like '%@%');
 end $$;
 set local role authenticated;
-do $$ begin assert not exists(select from public.visit_leads); end $$;
+do $$ begin assert not exists(select from public.visit_leads); assert not exists(select from public.request_outcomes); end $$;
 reset role;
 insert into auth.users(id,email) values('d4b787ea-da5f-4547-b502-29e9a80cae56','staff@example.invalid');
 insert into public.staff_profiles(user_id,email,full_name) values('d4b787ea-da5f-4547-b502-29e9a80cae56','staff@example.invalid','Test staff');
 set local role authenticated;
 set local "request.jwt.claim.sub"='d4b787ea-da5f-4547-b502-29e9a80cae56';
-do $$ begin
+do $$
+declare owner_key uuid; booked uuid;
+begin
   assert (select count(*) from public.visit_leads)=1;
+  assert exists(select from public.request_outcomes where channel='Maps' and requests=1 and linked=0);
+  insert into public.owners(first_name) values('Test') returning id into owner_key;
+  insert into public.appointments(owner_id,starts_at,ends_at,status)
+    values (owner_key,now(),now()+interval '40 minutes','confirmed') returning id into booked;
+  update public.visit_leads set appointment_id=booked;
+  assert exists(select from public.request_outcomes where linked=1 and confirmed=1 and completed=0);
+  update public.appointments set status='completed',completed_at=now() where id=booked;
+  assert exists(select from public.request_outcomes where linked=1 and confirmed=0 and completed=1);
+  update public.visit_leads set appointment_id=null;
+  assert exists(select from public.request_outcomes where linked=0 and completed=0);
   update public.visit_leads set status='contacted' where status='new';
   assert (select status from public.visit_leads)='contacted';
 end $$;
