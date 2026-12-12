@@ -13,7 +13,11 @@ export function localEnv() {
   if (cached) return cached;
   const status = JSON.parse(execSync("npx supabase status -o json", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
   const env = { url: status.API_URL as string, publishable: status.PUBLISHABLE_KEY as string, secret: status.SECRET_KEY as string, dbUrl: status.DB_URL as string };
-  if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(env.url)) throw new Error("Integration tests only run against a local Supabase stack");
+  const api = new URL(env.url), db = new URL(env.dbUrl);
+  if (api.protocol !== "http:" || !["localhost","127.0.0.1"].includes(api.hostname) ||
+      !["postgres:", "postgresql:"].includes(db.protocol) || !["localhost","127.0.0.1"].includes(db.hostname)) {
+    throw new Error("Integration tests only run against a local Supabase stack");
+  }
   process.env.NEXT_PUBLIC_SUPABASE_URL = env.url;
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = env.publishable;
   process.env.SUPABASE_SECRET_KEY = env.secret;

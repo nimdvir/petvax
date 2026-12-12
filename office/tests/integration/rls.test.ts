@@ -106,3 +106,32 @@ describe("role-based permissions", () => {
     expect((await temp.client.from("owners").select("id").eq("id", ownerId)).data).toHaveLength(0);
   });
 });
+
+describe("private follow-up and accounting data", () => {
+  it("limits signature files to their own clinician", async () => {
+    const path = vet.userId + "/" + uniq() + ".png";
+    const upload = await adminClient().storage.from("staff-signatures").upload(path, new Uint8Array([1, 2, 3]), { contentType: "image/png" });
+    expect(upload.error).toBeNull();
+    expect((await vet.client.storage.from("staff-signatures").download(path)).error).toBeNull();
+    const other = await makeUser("vet");
+    for (const client of [staff.client, other.client, admin.client, outsider.client, anonClient()]) {
+      expect((await client.storage.from("staff-signatures").download(path)).error).not.toBeNull();
+    }
+  });
+  it("keeps operational views and ledgers private", async () => {
+    const reads = [
+      (db: Db) => db.from("request_outcomes").select("*").limit(1),
+      (db: Db) => db.from("followup_queue").select("*").limit(1),
+      (db: Db) => db.from("stock_lots").select("*").limit(1),
+      (db: Db) => db.from("stock_movements").select("*").limit(1),
+      (db: Db) => db.from("lead_notifications").select("*").limit(1),
+    ];
+    for (const query of reads) {
+      expect((await query(anonClient())).error).not.toBeNull();
+      const row = await query(outsider.client);
+      expect(row.error).toBeNull();
+      expect(row.data).toEqual([]);
+      expect((await query(vet.client)).error).toBeNull();
+    }
+  });
+});

@@ -9,6 +9,7 @@ const BUCKETS = ["consent-signatures", "certificates", "documents", "staff-signa
 async function main() {
   const out = process.argv[2];
   if (!out) throw new Error("Usage: storage-backup.ts <dir>");
+  mkdirSync(out, { recursive: true });
   const { db } = serviceClient();
   const manifest: { bucket: string; path: string; sha256: string; size: number; contentType: string }[] = [];
   for (const bucket of BUCKETS) {

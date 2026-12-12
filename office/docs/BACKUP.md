@@ -21,8 +21,9 @@ Creates `backups/<UTC timestamp>/` with `schema.sql`, `data.sql` (all Office tab
 ## Restore
 
 Restore into a database whose schema was created from `supabase/migrations` (a new project, a branch, or a local
-`supabase db reset`). The script verifies checksums, refuses to run if the target already has clients, loads the data
-with triggers disabled (so hash chains and immutable records come back byte-for-byte) and re-uploads files.
+`supabase db reset`). Verify that the database and storage settings identify the same fresh destination. Use a trusted, encrypted backup. The local scripts derive Storage credentials from local CLI status even if hosted settings are in .env.local. The database import checks for existing accounts, files and operational rows and replaces only the migration seed data in a single transaction. It rejects unexpected activity. Keep new writes and outbound delivery disabled during recovery.
+
+Storage runs after the SQL commit. It verifies the downloaded bytes and refuses to overwrite conflicting objects. If a storage upload stops, reconcile receipts and retry only the storage phase against that same isolated destination. Do not route clients to a partially restored instance.
 
 ```bash
 SUPABASE_DB_URL=... NEXT_PUBLIC_SUPABASE_URL=... SUPABASE_SECRET_KEY=... scripts/restore.sh backups/<timestamp>
@@ -32,7 +33,7 @@ SUPABASE_DB_URL=... NEXT_PUBLIC_SUPABASE_URL=... SUPABASE_SECRET_KEY=... scripts
 
 `scripts/restore-drill.sh` (local stack only) fingerprints every table, backs up, wipes the database, rebuilds it from
 migrations, restores, and checks: identical fingerprints for all tables and staff logins, intact audit and consent
-hash chains, and every signature image and certificate PDF matching its recorded SHA-256. It runs in CI.
+hash chains, and every signature image and certificate PDF matching its recorded SHA-256. Use it only on a disposable local stack with explicit approval to reset its contents. The fingerprint covers public tables and auth.users. Hosted restoration requires separate validation.
 
 ## Rollback of a bad change
 

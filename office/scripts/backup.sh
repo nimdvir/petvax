@@ -6,8 +6,11 @@
 # Output: backups/<UTC timestamp>/{schema.sql,data.sql,storage/,SHA256SUMS}. Contains client data: store it encrypted.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+umask 077
+source scripts/backup-target.sh
 OUT="${1:-backups/$(date -u +%Y%m%dT%H%M%SZ)}"
-mkdir -p "$OUT"
+mkdir -p "$(dirname "$OUT")"
+mkdir "$OUT"
 TARGET=()
 if [[ -n "${SUPABASE_DB_URL:-}" ]]; then TARGET=(--remote="$SUPABASE_DB_URL"); fi
 
