@@ -918,6 +918,9 @@ export type Database = {
           phone_secondary: string | null;
           possible_duplicate_of: string[];
           postal_code: string | null;
+          reminder_choice: string;
+          reminder_changed_at: string | null;
+          reminder_changed_by: string | null;
           preferred_contact: Database["public"]["Enums"]["contact_method"] | null;
           review_status: Database["public"]["Enums"]["review_status"];
           source: Database["public"]["Enums"]["record_source"];
@@ -942,6 +945,7 @@ export type Database = {
           phone_secondary?: string | null;
           possible_duplicate_of?: string[];
           postal_code?: string | null;
+          reminder_choice?: string;
           preferred_contact?: Database["public"]["Enums"]["contact_method"] | null;
           review_status?: Database["public"]["Enums"]["review_status"];
           source?: Database["public"]["Enums"]["record_source"];
@@ -965,6 +969,7 @@ export type Database = {
           phone_secondary?: string | null;
           possible_duplicate_of?: string[];
           postal_code?: string | null;
+          reminder_choice?: string;
           preferred_contact?: Database["public"]["Enums"]["contact_method"] | null;
           review_status?: Database["public"]["Enums"]["review_status"];
           source?: Database["public"]["Enums"]["record_source"];

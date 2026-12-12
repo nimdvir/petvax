@@ -135,3 +135,27 @@ describe("private follow-up and accounting data", () => {
     }
   });
 });
+
+it("does not infer consent, clears permission when a number changes and preserves opt-outs", async () => {
+  const db=staff.client;
+  const { data: owner } = await db.from("owners").insert({first_name:"Reminder",phone:"2125550100",preferred_contact:"text",reminder_choice:"text"}).select("*").single();
+  expect(owner?.reminder_choice).toBe("unknown");
+  const update = async (change:{phone?:string;reminder_choice?:string}) => {
+    const r=await db.from("owners").update(change).eq("id",owner!.id).select("*").single();
+    expect(r.error).toBeNull();
+    return r.data!;
+  };
+  const consent=await update({reminder_choice:"text"});
+  expect(consent.reminder_changed_by).toBe(staff.userId);
+  expect(consent.reminder_changed_at).toBeTruthy();
+  expect((await update({phone:"2125550101"})).reminder_choice).toBe("unknown");
+  await update({reminder_choice:"opted_out"});
+  expect((await update({phone:"2125550102"})).reminder_choice).toBe("opted_out");
+  const t = "2027-03-07T14:00:00Z";
+  const appointment=await db.from("appointments").insert({owner_id:owner!.id, starts_at:t,ends_at:"2027-03-07T15:00:00Z",
+    reminder_sent_at:t, client_confirmed_at:t}).select("id").single();
+  expect(appointment.error).toBeNull();
+  const changed=await db.from("appointments").update({starts_at:"2027-03-08T13:00:00Z",ends_at:"2027-03-08T14:00:00Z"})
+    .eq("id",appointment.data!.id).select("client_confirmed_at,reminder_sent_at").single();
+  expect(changed.data).toEqual({client_confirmed_at:null,reminder_sent_at:null});
+});

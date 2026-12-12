@@ -93,7 +93,10 @@ export async function setStatus(id: string, status: "confirmed" | "completed" | 
 
 export async function markFlag(id: string, flag: "client_confirmed_at" | "reminder_sent_at") {
   const { supabase } = await requireStaff();
-  await supabase.from("appointments").update({ [flag]: new Date().toISOString() } as ApptUpdate).eq("id", id);
+  if (flag !== "client_confirmed_at" && flag !== "reminder_sent_at") throw new Error("Invalid appointment flag");
+  const { error } = await supabase.from("appointments").update({ [flag]: new Date().toISOString() } as ApptUpdate)
+    .eq("id", id).in("status", ["requested","confirmed"]).is(flag, null).select("id").single();
+  if (error) redirect(msg(`/appointments/${id}`, "error", "Refresh the appointment and check its status."));
   redirect(msg(`/appointments/${id}`, "ok", flag === "client_confirmed_at" ? "Client confirmation recorded." : "Reminder marked as sent."));
 }
 

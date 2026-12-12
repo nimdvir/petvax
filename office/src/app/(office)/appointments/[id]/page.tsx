@@ -1,3 +1,4 @@
+import { reminderContact } from "@/lib/reminder-contact";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
@@ -13,7 +14,7 @@ export default async function AppointmentPage({ params, searchParams }: { params
   const sp = await searchParams;
   const { supabase } = await requireStaff();
   const { data: a } = await supabase.from("appointments")
-    .select("*, owners(id, first_name, last_name, phone, email), appointment_pets(requested_vaccines, pets(id, name, species, prior_reactions, allergies)), encounters(id, pet_id, soap_notes(status))")
+    .select("*, owners(id, first_name, last_name, phone, email, reminder_choice, merged_into_id), appointment_pets(requested_vaccines, pets(id, name, species, prior_reactions, allergies)), encounters(id, pet_id, soap_notes(status))")
     .eq("id", id).maybeSingle();
   if (!a) notFound();
   const [staff, templates, consents] = await Promise.all([
@@ -26,6 +27,7 @@ export default async function AppointmentPage({ params, searchParams }: { params
   const local = a.starts_at ? utcToNyParts(a.starts_at) : null;
   const minutes = a.starts_at && a.ends_at ? Math.round((+new Date(a.ends_at) - +new Date(a.starts_at)) / 60000) : 45;
   const owner = a.owners!;
+  const contact = reminderContact(owner);
   return (
     <>
       <PageHeader title={<>{owner.first_name} {owner.last_name} <StatusBadge status={a.status} /></>}
@@ -83,9 +85,9 @@ export default async function AppointmentPage({ params, searchParams }: { params
               <li className="flex items-center justify-between">Client confirmed {a.client_confirmed_at ? <Badge color="green">{formatNyDateTime(a.client_confirmed_at)}</Badge> : <form action={markFlag.bind(null, id, "client_confirmed_at")}><button className="text-brand-700 underline">Record</button></form>}</li>
               <li className="flex items-center justify-between">Reminder sent {a.reminder_sent_at ? <Badge color="green">{formatNyDateTime(a.reminder_sent_at)}</Badge> : <form action={markFlag.bind(null, id, "reminder_sent_at")}><button className="text-brand-700 underline">Mark sent</button></form>}</li>
             </ul>
-            {owner.phone && a.starts_at && (
+            {contact?.method === "text" && a.status === "confirmed" && !a.client_confirmed_at && a.starts_at && Date.parse(a.starts_at)>Date.now() && (
               <a className="mt-3 inline-block text-sm text-brand-700 underline"
-                href={`sms:${owner.phone.replace(/\D/g, "")}?&body=${encodeURIComponent(`Hi ${owner.first_name}, this is PetVax confirming your visit on ${formatNyDateTime(a.starts_at)}. Reply YES to confirm.`)}`}>
+                href={`sms:${contact.address}?&body=${encodeURIComponent(`Hi ${owner.first_name}, this is PetVax confirming your visit on ${formatNyDateTime(a.starts_at)}. Reply YES to confirm.`)}`}>
                 Text a confirmation request
               </a>
             )}

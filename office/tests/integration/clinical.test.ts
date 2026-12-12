@@ -129,10 +129,11 @@ describe("audit trail", () => {
     const db = adminClient();
     const o = (await db.from("owners").insert({ first_name: "Audit", last_name: uniq() }).select("id").single()).data!;
     await db.from("owners").update({ city: "Brooklyn" }).eq("id", o.id);
-    const events = await sql<{ action: string; details: { changes?: { city?: { to: string } } } }>(
+    const events = await sql<{ action: string; details: { changes?: { city?: boolean } } }>(
       "select action, details from public.audit_events where table_name = 'owners' and record_id = $1 order by id", [o.id]);
     expect(events.map((e) => e.action)).toEqual(["insert", "update"]);
-    expect(events[1].details.changes?.city?.to).toBe("Brooklyn");
+    expect(events[1].details.changes?.city).toBe(true);
+    expect(JSON.stringify(events)).not.toContain("Brooklyn");
     const broken = await sql<{ b: string | null }>("select private.verify_audit_chain() as b");
     expect(broken[0].b).toBeNull();
     await expect(sql("update public.audit_events set action = 'x' where id = (select max(id) from public.audit_events)")).rejects.toThrow(/immutable/);

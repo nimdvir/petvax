@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { formatDate, formatNyDateTime } from "@/lib/time";
-import { addPet, createClientLink, resolveDuplicate, updateOwner } from "../actions";
+import { addPet, createClientLink, resolveDuplicate, updateOwner, recordReminderChoice } from "../actions";
 import { OwnerFields, PetFields } from "@/components/record-forms";
 import { Badge, Card, DL, Empty, Flash, LinkButton, PageHeader, Select, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
@@ -82,6 +82,25 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
               </form>
             </details>
           </Card>
+
+          {!o.merged_into_id && <Card title="Care reminders">
+            <p className="mb-3 text-sm">This choice applies only to care reminders. No marketing or automatic delivery.
+              {o.reminder_changed_at && " Last updated " + formatNyDateTime(o.reminder_changed_at) + "."}</p>
+            <form action={recordReminderChoice.bind(null,id)} className="grid gap-3">
+              <input type="hidden" name="version" value={o.updated_at}/>
+              <label>Client’s decision
+                <Select name="choice" defaultValue={o.reminder_choice}>
+                  <option value="unknown">Permission unconfirmed</option>
+                  <option value="opted_out">No reminders</option>
+                  <option value="text" disabled={!o.phone}>Text</option>
+                  <option value="phone" disabled={!o.phone}>Phone call</option>
+                  <option value="email" disabled={!o.email}>Email</option>
+                </Select>
+              </label>
+              <label><input name="verified" value="yes" type="checkbox"/> The client explicitly agreed to this method. Leave unchecked for opt-out.</label>
+              <SubmitButton variant="secondary">Save reminder choice</SubmitButton>
+            </form>
+          </Card>}
 
           <Card title="Add pet">
             <form id="add-pet" action={addPet.bind(null, id)} className="space-y-4">

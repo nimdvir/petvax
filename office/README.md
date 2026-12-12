@@ -93,3 +93,9 @@ The short inquiry precedes signed intake. Public requests never create clinical 
 On an iPhone, open the existing appointment, copy the Office address from Safari, then open Requests and find the matching inquiry. Verify the client and visit. Under **Link an existing appointment** paste the address and confirm the match. Use **Remove link only** to correct a mistake. One appointment can belong to one inquiry. Linking never changes the appointment.
 
 The **Request outcomes** panel covers requests received over the last 90 days. It counts each once, preferring the client's answer over an allowlisted campaign source. Confirmed and completed are separate current states. Unlinked requests and canceled appointments do not count toward either total. Treat incomplete linkage as a measurement gap. Do not send these private figures or client details to advertising tools.
+
+## Care reminder preferences
+
+In **Clients**, open the client and choose **Care reminders**. Record the method only after the client explicitly permits reminders to that address or number. A contact preference, signed treatment form or previous visit does not confer permission. Choose **No reminders** immediately on opt-out. Changing the permitted contact address or number clears the prior permission. An opt-out persists across contact changes.
+
+**Due soon** shows contact shortcuts only for current review tasks with permission, between 9 am and 6 pm New York time. This provisional internal window is independent of clinic hours. Recheck the permission, vaccination dates and any earlier outreach before contacting the owner. A rescheduled appointment clears its old confirmation and reminder flags. The controls do not send messages automatically. Keep delivery workers disabled pending provider, consent and clinician review.

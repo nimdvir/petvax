@@ -132,3 +132,18 @@ export async function resolveDuplicate(ownerId: string, fd: FormData) {
   if (done.error) redirect(msg(`/clients/${ownerId}`, "error", done.error.message));
   redirect(msg(`/clients/${target}`, "ok", "Records merged. The earlier record is kept and marked as merged."));
 }
+
+export async function recordReminderChoice(id: string, fd: FormData) {
+  const { supabase } = await requireStaff();
+  const path = "/clients/" + id;
+  const choice = fstr(fd, "choice");
+  if (!choice || !["unknown", "opted_out", "text", "phone", "email"].includes(choice) ||
+      (["text","phone","email"].includes(choice) && !fbool(fd, "verified"))) {
+    redirect(msg(path, "error", "Verify the client’s permission for the selected reminder method."));
+  }
+  const { error } = await supabase.from("owners").update({reminder_choice:choice})
+    .eq("id", id).eq("updated_at", String(fd.get("version"))).is("merged_into_id",null).select("id").single();
+  if (error) redirect(msg(path, "error", "Refresh and check the contact details before saving."));
+  revalidatePath("/reminders");
+  redirect(msg(path, "ok", "Reminder preference saved. No message sent."));
+}
