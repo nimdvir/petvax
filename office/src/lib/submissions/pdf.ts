@@ -76,6 +76,7 @@ export async function renderSubmissionPdf(input: SubmissionPdfInput): Promise<Ui
   doc.setAuthor(input.business.name);
   doc.setCreator("PetVax Office");
   doc.setCreationDate(new Date(input.submittedAt));
+  doc.setModificationDate(new Date(input.submittedAt));
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const safe = makeSafe(regular);

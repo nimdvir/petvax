@@ -48,3 +48,14 @@ describe("Google Drive archive script (integrations/google-drive-archive.gs)", (
     expect(g.root.folders).toHaveLength(0);
   });
 });
+
+it("retains the Drive ID, repairs a missing index and refuses mismatched bytes", () => {
+  const drive = loadArchiveScript();
+  const saved = drive.doPost(item());
+  expect(saved.fileId).toBeTruthy();
+  const index = drive.find(["PetVax Office archive"])!.files[0];
+  index.content = Buffer.from("header\r\n");
+  expect(drive.doPost(item())).toMatchObject({ fileId: saved.fileId, duplicate: true });
+  expect(index.content.toString()).toContain(saved.url);
+  expect(drive.doPost(item({base64:Buffer.from("other").toString("base64")})).ok).toBe(false);
+});

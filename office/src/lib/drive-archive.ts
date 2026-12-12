@@ -51,7 +51,7 @@ export function lastFirst(first: string, last: string): string {
   return last ? `${last}, ${first}` : first;
 }
 
-export type ArchiveResult = { status: "saved"; url: string | null } | { status: "failed" | "not_configured"; error: string };
+export type ArchiveResult = { status: "saved"; url: string | null; fileId: string | null } | { status: "failed" | "not_configured"; error: string };
 
 async function post(item: ArchiveItem, cfg: ArchiveConfig | null): Promise<ArchiveResult> {
   if (!cfg) return { status: "not_configured", error: "Google Drive archive is not set up (DRIVE_ARCHIVE_URL / DRIVE_ARCHIVE_SECRET)." };
@@ -70,9 +70,9 @@ async function post(item: ArchiveItem, cfg: ArchiveConfig | null): Promise<Archi
       }),
       redirect: "follow",
     });
-    const body = (await res.json().catch(() => null)) as { ok?: boolean; url?: string; error?: string } | null;
+    const body = (await res.json().catch(() => null)) as { ok?: boolean; url?: string; fileId?: string; error?: string } | null;
     if (!res.ok || !body?.ok) return { status: "failed", error: body?.error ?? `HTTP ${res.status}` };
-    return { status: "saved", url: body.url ?? null };
+    return { status: "saved", url: body.url ?? null, fileId: body.fileId ?? null };
   } catch (err) {
     return { status: "failed", error: err instanceof Error ? err.message : String(err) };
   }
@@ -80,11 +80,13 @@ async function post(item: ArchiveItem, cfg: ArchiveConfig | null): Promise<Archi
 
 async function send(db: Db, item: ArchiveItem, cfg: ArchiveConfig | null): Promise<ArchiveResult> {
   const result = await post(item, cfg);
-  await db.from("drive_archive_log").insert({
+  const { error } = await db.from("drive_archive_log").insert({
+    drive_file_id: result.status === "saved" ? result.fileId : null,
     kind: item.kind, record_id: item.recordId, revision_no: item.revisionNo ?? null, file_name: item.fileName, folder: item.folderPath.join(" / "),
     status: result.status, drive_url: result.status === "saved" ? result.url : null,
     error: result.status === "saved" ? null : result.error,
   });
+  if (error) return { status: "failed", error: "Archive receipt was not recorded. Check Drive before retrying." };
   return result;
 }
 
@@ -152,11 +154,12 @@ export async function buildSubmissionArchive(db: Db, submissionId: string, siteU
 
 /** Build the archive entry for an issued certificate (the stored PDF, unchanged). */
 export async function buildCertificateArchive(db: Db, certificateId: string, siteUrl: string): Promise<ArchiveItem | null> {
-  const c = (await db.from("certificates").select("id, certificate_number, status, issued_at, pdf_path, snapshot").eq("id", certificateId).maybeSingle()).data;
+  const c = (await db.from("certificates").select("id, certificate_number, status, issued_at, pdf_path, pdf_sha256, snapshot").eq("id", certificateId).maybeSingle()).data;
   if (!c?.pdf_path) return null;
   const f = await db.storage.from("certificates").download(c.pdf_path);
   if (f.error || !f.data) return null;
   const pdf = new Uint8Array(await f.data.arrayBuffer());
+  if (!c.pdf_sha256 || sha256Hex(pdf) !== c.pdf_sha256) return null;
   const snap = c.snapshot as unknown as CertificateSnapshot;
   const [first, ...rest] = snap.owner.name.split(" ");
   const client = lastFirst(first ?? "", rest.join(" "));
@@ -195,8 +198,8 @@ export async function buildSoapArchive(db: Db, soapNoteId: string, revisionNumbe
   const clinician = e.staff_profiles?.full_name ?? "Not recorded";
   const settings = await db.from("app_settings").select("business_name").eq("id",true).maybeSingle();
   const businessName = settings.data?.business_name ?? "PetVax";
-  const local = utcToNyParts(rev.edited_at);
-  const folderPath = ["SOAP notes",local.date.slice(0,4),local.date.slice(0,7)];
+  // Group amendments with the visit even when signed in a later month.
+  const folderPath = ["SOAP notes",e.encounter_date.slice(0,4),e.encounter_date.slice(0,7)];
   const fileName = cleanName(`${e.encounter_date} - ${petName} - ${client} - SOAP revision ${rev.revision} - ${soapNoteId.slice(0,8)}`) + ".pdf";
   const pdf = await renderSoapArchivePdf({
     clinic:businessName,pet:petName,species:pet?.species ?? "Not recorded",
@@ -231,20 +234,14 @@ export async function archiveCertificate(db: Db, opts: { certificateId: string; 
 export async function archiveMissing(db: Db, opts: { siteUrl: string; cfg?: ArchiveConfig | null; limit?: number }) {
   const cfg = opts.cfg === undefined ? archiveConfigFromEnv() : opts.cfg;
   if (!cfg) return { saved: 0, failed: 0, remaining: null as number | null, error: "Google Drive archive is not set up." };
-  const saved = (await db.from("drive_archive_log").select("kind, record_id, revision_no").eq("status", "saved")).data ?? [];
-  const done = new Set(saved.map((r) => r.kind === "soap"
-    ? `soap:${r.record_id}:${r.revision_no}` : `${r.kind}:${r.record_id}`));
-  const subs = ((await db.from("intake_submissions").select("id").order("submitted_at")).data ?? []).filter((r) => !done.has(`submission:${r.id}`));
-  const certs = ((await db.from("certificates").select("id").not("pdf_path", "is", null).order("issued_at")).data ?? []).filter((r) => !done.has(`certificate:${r.id}`));
-  const revisions = (await db.from("soap_note_revisions")
-    .select("soap_note_id, revision, status").in("status", ["final", "amended"]).order("edited_at")).data ?? [];
-  const pendingSoap = revisions.filter((r) => !done.has(`soap:${r.soap_note_id}:${r.revision}`));
-  const todo = [
-    ...subs.map((r) => ({kind: "submission" as const,id:r.id,revision:0})),
-    ...certs.map((r) => ({kind: "certificate" as const,id:r.id,revision:0})),
-    ...pendingSoap.map((r) => ({kind: "soap" as const,id:r.soap_note_id,revision:r.revision}))
-  ];
-  const batch = todo.slice(0, opts.limit ?? 25);
+  // Let Postgres exclude saved records before the API row limit is applied.
+  const { data: batch, count, error } = await db.from("pending_archives")
+    .select("kind,id,revision", { count: "exact" })
+    .order("saved_at").order("kind").order("id").order("revision")
+    .limit(Math.min(100,Math.max(1,opts.limit ?? 25)));
+  if (error || !batch || count === null) {
+    return { saved: 0, failed: 0, remaining: null, error: "Cannot read the archive queue." };
+  }
   let ok = 0, failed = 0;
   for (const item of batch) {
     const r = item.kind === "submission"
@@ -254,5 +251,5 @@ export async function archiveMissing(db: Db, opts: { siteUrl: string; cfg?: Arch
       : await archiveSoap(db,{soapNoteId:item.id,revisionNumber:item.revision,siteUrl:opts.siteUrl,cfg});
     if (r?.status === "saved") ok++; else failed++;
   }
-  return { saved: ok, failed, remaining: todo.length - batch.length, error: null };
+  return { saved: ok, failed, remaining: count - batch.length + failed, error: null };
 }

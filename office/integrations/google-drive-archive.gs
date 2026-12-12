@@ -9,7 +9,7 @@
  *
  * Setup (once): see docs/GOOGLE_DRIVE.md. Script property ARCHIVE_SECRET must match DRIVE_ARCHIVE_SECRET in Vercel.
  */
-var ROOT_FOLDER_ID = '1F8Yr7c-dYeVFyycTtc1XtbGpj6OZ1tSV'; // the "PetVax" Drive folder
+
 var ARCHIVE_FOLDER_NAME = 'PetVax Office archive';
 var CSV_NAME = 'index.csv';
 
@@ -23,18 +23,27 @@ function doPost(e) {
     var lock = LockService.getScriptLock();
     lock.waitLock(30000);
     try {
-      var archive = childFolder(DriveApp.getFolderById(ROOT_FOLDER_ID), ARCHIVE_FOLDER_NAME);
+      var rootId = PropertiesService.getScriptProperties().getProperty('ARCHIVE_ROOT_ID');
+      if (!rootId) return reply({ ok: false, error: 'Restricted archive destination required' });
+      var archive = childFolder(DriveApp.getFolderById(rootId), ARCHIVE_FOLDER_NAME);
       var folder = archive;
       for (var i = 0; i < body.folderPath.length; i++) folder = childFolder(folder, String(body.folderPath[i]));
 
       // Saving the same record twice never creates a duplicate file or CSV line.
       var existing = folder.getFilesByName(body.fileName);
-      if (existing.hasNext()) return reply({ ok: true, url: existing.next().getUrl(), duplicate: true });
+      if (existing.hasNext()) {
+        var prior = existing.next();
+        if (existing.hasNext() || Utilities.base64Encode(prior.getBlob().getBytes()) !== body.base64) {
+          return reply({ ok: false, error: 'File name conflict. Review existing archive.' });
+        }
+        appendCsv(archive, body.csvHeaders || [], (body.csvRow || []).concat([prior.getUrl()]));
+        return reply({ ok: true, url: prior.getUrl(), fileId: prior.getId(), duplicate: true });
+      }
 
       var blob = Utilities.newBlob(Utilities.base64Decode(body.base64), body.mimeType || 'application/pdf', body.fileName);
       var file = folder.createFile(blob);
       appendCsv(archive, body.csvHeaders || [], (body.csvRow || []).concat([file.getUrl()]));
-      return reply({ ok: true, url: file.getUrl() });
+      return reply({ ok: true, url: file.getUrl(), fileId: file.getId() });
     } finally {
       lock.releaseLock();
     }
@@ -69,7 +78,8 @@ function appendCsv(folder, headers, row) {
     return;
   }
   var file = it.next();
-  file.setContent(file.getBlob().getDataAsString() + line);
+  var contents = file.getBlob().getDataAsString();
+  if (contents.indexOf(',' + row[row.length - 1] + '\r\n') < 0) file.setContent(contents + line);
 }
 
 function reply(obj) {

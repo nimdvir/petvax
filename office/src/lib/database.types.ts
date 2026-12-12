@@ -438,6 +438,7 @@ export type Database = {
       drive_archive_log: {
         Row: {
           created_at: string;
+          drive_file_id: string | null;
           drive_url: string | null;
           error: string | null;
           file_name: string;
@@ -451,6 +452,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          drive_file_id?: string | null;
           drive_url?: string | null;
           error?: string | null;
           file_name: string;
@@ -463,6 +465,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          drive_file_id?: string | null;
           drive_url?: string | null;
           error?: string | null;
           file_name?: string;
@@ -1568,6 +1571,10 @@ export type Database = {
       };
     };
     Views: {
+      pending_archives: {
+        Row: { kind:"submission"|"certificate"|"soap"; id:string; revision:number; saved_at:string };
+        Relationships:[];
+      };
       request_outcomes: {
         Row:{channel:string; requests:number; linked:number; confirmed:number; completed:number};
         Relationships:[];

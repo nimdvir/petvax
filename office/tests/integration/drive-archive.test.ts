@@ -63,8 +63,12 @@ describe("Google Drive archive", () => {
     expect(line).toContain(`https://office.example.test/submissions/${r.submissionId}`);
     expect(line).toContain("1 signed consent(s)");
 
-    // Saving again is harmless: no duplicate file or CSV line.
-    await archiveSubmission(db, { submissionId: r.submissionId, siteUrl: "https://office.example.test", cfg });
+    // Retrying a durable receipt must return the same Drive object.
+    const receipt = await db.from("drive_archive_log").select("drive_file_id")
+      .eq("record_id", r.submissionId).eq("status","saved").single();
+    expect(receipt.data?.drive_file_id).toBeTruthy();
+    const retry = await archiveSubmission(db, { submissionId: r.submissionId, siteUrl: "https://office.example.test", cfg });
+    expect(retry).toMatchObject({status:"saved",fileId:receipt.data!.drive_file_id});
     expect(month.files.filter((f) => f.name === file.name)).toHaveLength(1);
     expect(archive.files.find((f) => f.name === "index.csv")!.content.toString().split(`Hale${tag}`).length - 1).toBeGreaterThanOrEqual(1);
   });

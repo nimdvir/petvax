@@ -12,7 +12,8 @@ export function loadArchiveScript(secret = "s3cret") {
   const iter = <T>(items: T[]) => { let i = 0; return { hasNext: () => i < items.length, next: () => items[i++] }; };
   const wrapFile = (f: FakeFile) => ({
     getUrl: () => f.url,
-    getBlob: () => ({ getDataAsString: () => f.content.toString("utf8") }),
+    getId: () => f.url.split("/").pop(),
+    getBlob: () => ({ getBytes: () => f.content, getDataAsString: () => f.content.toString("utf8") }),
     setContent: (s: string) => { f.content = Buffer.from(s, "utf8"); },
   });
   const wrapFolder = (folder: FakeFolder): unknown => ({
@@ -29,9 +30,10 @@ export function loadArchiveScript(secret = "s3cret") {
   });
   const sandbox = {
     DriveApp: { getFolderById: () => wrapFolder(root) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k: string) => (k === "ARCHIVE_SECRET" ? secret : null) }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k: string) => (k === "ARCHIVE_SECRET" ? secret : k === "ARCHIVE_ROOT_ID" ? "test-root" : null) }) },
     LockService: { getScriptLock: () => ({ waitLock: () => undefined, releaseLock: () => undefined }) },
     Utilities: {
+      base64Encode: (bytes: Buffer) => bytes.toString("base64"),
       base64Decode: (s: string) => Buffer.from(s, "base64"),
       newBlob: (bytes: Buffer, mime: string, name: string) => ({ bytes, mime, name }),
     },

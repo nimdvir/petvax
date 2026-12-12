@@ -25,6 +25,7 @@ export async function renderSoapArchivePdf(input: SoapArchiveInput): Promise<Uin
   doc.setAuthor(input.clinic);
   doc.setCreator("PetVax Office");
   doc.setCreationDate(new Date(input.savedAt));
+  doc.setModificationDate(new Date(input.savedAt));
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const safe = makeSafe(font);
