@@ -16,6 +16,16 @@ export async function getStaff() {
   return { supabase, userId, email: (data.claims.email as string | undefined) ?? "", aal: (data.claims.aal as string | undefined) ?? "aal1", profile };
 }
 
+/** Apply the page MFA requirement to file and export routes as well. */
+export async function getApiStaff() {
+  const staff = await getStaff();
+  if (!staff?.profile?.active) return null;
+  const {data,error} = await staff.supabase.auth.getUser();
+  if (error || !data.user || data.user.id !== staff.userId) return null;
+  if (staff.aal !== "aal2" && data.user.factors?.some(f => f.status === "verified")) return null;
+  return staff;
+}
+
 /**
  * Require an active staff member (optionally with one of `roles`).
  * Users who enrolled an authenticator app must complete the second step first.

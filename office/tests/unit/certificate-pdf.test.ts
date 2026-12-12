@@ -78,3 +78,10 @@ describe("certificate PDF", () => {
     expect(doc.getTitle()).toContain("PVX-2026-001001");
   });
 });
+
+it("marks every draft page, omits live verification and makes no signature claim", async () => {
+  const pdf=await renderCertificatePdf(sampleSnapshot(),{draft:true,signature:{bytes:new Uint8Array([1]),type:"png"}});
+  const text=pdfToText(pdf);
+  for (const page of text.split("\f").filter(p=>p.trim())) expect(page).toContain("DRAFT - NOT VALID");
+  expect(text).not.toMatch(/Electronically signed|I hereby certify|https:\/\/|Signature: Test/);
+});

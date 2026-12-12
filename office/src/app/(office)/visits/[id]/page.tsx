@@ -195,6 +195,8 @@ export default async function VisitPage({ params, searchParams }: { params: Prom
                     <ul className="list-disc pl-5">{certDraft.readiness.warnings.map((b, i) => <li key={i}>{b}</li>)}</ul>
                   </div>
                 ) : null}
+                <button type="submit" formMethod="post" formAction="/api/certificates/draft" formTarget="_blank"
+                  className="mr-2 rounded border p-3" disabled={!!certDraft?.readiness.blocking.length}>Preview unsigned PDF</button>
                 <SubmitButton disabled={!!certDraft?.readiness.blocking.length} pendingText="Generating PDF…">Sign & generate certificate</SubmitButton>
                 <p className="text-xs text-gray-500">Signed electronically as {profile.full_name}{profile.credentials ? `, ${profile.credentials}` : ""}.</p>
               </form>

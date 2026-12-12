@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
-import { getStaff } from "@/lib/auth";
+import { getApiStaff } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-const TABLES = ["owners", "pets", "pet_owners", "appointments", "appointment_pets", "intake_submissions", "signed_consents",
+const TABLES = ["visit_leads", "lead_notifications", "owners", "pets", "pet_owners", "appointments", "appointment_pets", "intake_submissions", "signed_consents",
   "encounters", "soap_notes", "soap_note_revisions", "vaccinations", "vaccine_products", "certificates", "certificate_vaccinations",
   "email_deliveries", "documents", "form_templates", "form_versions", "staff_profiles", "app_settings", "external_ids", "import_runs"] as const;
 
 /** Admin-only JSON export of every Office table (files stay in Storage; see docs/BACKUP.md). */
 export async function GET() {
-  const s = await getStaff();
+  const s = await getApiStaff();
   if (!s?.profile?.active || s.profile.role !== "admin") return NextResponse.json({ error: "Admins only" }, { status: 403 });
   const out: Record<string, unknown[]> = {};
   for (const t of TABLES) {

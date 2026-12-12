@@ -4,6 +4,12 @@ import { NextResponse, type NextRequest } from "next/server";
 const PUBLIC_PATHS = [/^\/login/, /^\/auth\//, /^\/f\//, /^\/api\/public\//, /^\/verify\//];
 
 export async function middleware(request: NextRequest) {
+  // Branch deployments must be explicitly bound to an isolated synthetic database.
+  if (process.env.VERCEL_ENV === "preview" && process.env.OFFICE_SYNTHETIC_PREVIEW !== "true") {
+    return new NextResponse("Office preview is disabled until test data is configured.", {
+      status: 503, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+    });
+  }
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

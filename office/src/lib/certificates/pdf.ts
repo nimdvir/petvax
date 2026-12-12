@@ -1,9 +1,10 @@
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB } from "pdf-lib";
+import { PDFDocument, degrees, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB } from "pdf-lib";
 import QRCode from "qrcode";
 import type { CertificateSnapshot } from "./data";
 import { formatDate } from "@/lib/time";
 
 export interface RenderAssets {
+  draft?: boolean;
   logo?: { bytes: Uint8Array; type: "png" | "jpg" } | null;
   signature?: { bytes: Uint8Array; type: "png" | "jpg" } | null;
 }
@@ -79,7 +80,7 @@ export async function renderCertificatePdf(snap: CertificateSnapshot, assets: Re
   doc.setCreator("PetVax Office");
   doc.setProducer("PetVax Office");
   doc.setCreationDate(new Date(snap.issued_at));
-  doc.setKeywords([snap.certificate_number, snap.verification_code]);
+  doc.setKeywords(assets.draft ? ["DRAFT"] : [snap.certificate_number]);
 
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -89,7 +90,7 @@ export async function renderCertificatePdf(snap: CertificateSnapshot, assets: Re
   let logo: PDFImage | null = null;
   if (assets.logo) logo = assets.logo.type === "png" ? await doc.embedPng(assets.logo.bytes) : await doc.embedJpg(assets.logo.bytes);
   let sigImg: PDFImage | null = null;
-  if (assets.signature) sigImg = assets.signature.type === "png" ? await doc.embedPng(assets.signature.bytes) : await doc.embedJpg(assets.signature.bytes);
+  if (!assets.draft && assets.signature) sigImg = assets.signature.type === "png" ? await doc.embedPng(assets.signature.bytes) : await doc.embedJpg(assets.signature.bytes);
   const qrPng = await QRCode.toBuffer(snap.verify_url, { type: "png", margin: 1, width: 240, errorCorrectionLevel: "M" });
   const qr = await doc.embedPng(qrPng);
 
@@ -191,7 +192,7 @@ export async function renderCertificatePdf(snap: CertificateSnapshot, assets: Re
       ["Clinic address", snap.business.address ?? nr],
       ["Clinic phone", snap.business.phone ?? nr],
     ]);
-    const cert = "I hereby certify that the above animal was vaccinated against rabies in accordance with New York State law.";
+    const cert = assets.draft ? "Unsigned preview for review only." : "I hereby certify that the above animal was vaccinated against rabies in accordance with New York State law.";
     for (const l of wrap(safe(cert), bold, 9.5, PAGE_W - 2 * M)) { text(l, M, y, 9.5, bold); y -= 12; }
     y -= 6;
     if (sigImg) {
@@ -202,8 +203,8 @@ export async function renderCertificatePdf(snap: CertificateSnapshot, assets: Re
     page.drawLine({ start: { x: M, y }, end: { x: M + 250, y }, thickness: 0.8, color: INK });
     page.drawLine({ start: { x: M + 300, y }, end: { x: PAGE_W - M, y }, thickness: 0.8, color: INK });
     y -= 12;
-    text(`Signature: ${snap.signer.name}${snap.signer.credentials ? `, ${snap.signer.credentials}` : ""}`, M, y, 8.5, regular, MUTED);
-    text(`Date: ${formatDate(snap.issued_on)}`, M + 300, y, 8.5, regular, MUTED);
+    text(assets.draft ? "Unsigned" : `Signature: ${snap.signer.name}${snap.signer.credentials ? `, ${snap.signer.credentials}` : ""}`, M, y, 8.5, regular, MUTED);
+    text(assets.draft ? "Date pending" : `Date: ${formatDate(snap.issued_on)}`, M + 300, y, 8.5, regular, MUTED);
   }
 
   // ---------------------------------------------------------------- page 1
@@ -211,7 +212,7 @@ export async function renderCertificatePdf(snap: CertificateSnapshot, assets: Re
   text("Vaccination Certificate", M, y, 22, bold);
   const numLabel = `Certificate No. ${snap.certificate_number}`;
   page.drawText(safe(numLabel), { x: PAGE_W - M - bold.widthOfTextAtSize(numLabel, 10.5), y: y + 8, size: 10.5, font: bold, color: INK });
-  const issued = `Issued ${formatDate(snap.issued_on)}`;
+  const issued = assets.draft ? "Not issued" : `Issued ${formatDate(snap.issued_on)}`;
   page.drawText(issued, { x: PAGE_W - M - regular.widthOfTextAtSize(issued, 9.5), y: y - 6, size: 9.5, font: regular, color: MUTED });
   y -= 28;
 
@@ -315,7 +316,7 @@ export async function renderCertificatePdf(snap: CertificateSnapshot, assets: Re
 
   // Signature block
   ensure(snap.supervising_vet ? 142 : 130);
-  text("Certified by", M, y, 9, bold, accent);
+  text(assets.draft ? "For review by" : "Certified by", M, y, 9, bold, accent);
   y -= 10;
   if (sigImg) {
     const scale = Math.min(44 / sigImg.height, 200 / sigImg.width);
@@ -335,7 +336,7 @@ export async function renderCertificatePdf(snap: CertificateSnapshot, assets: Re
     text(`Supervising veterinarian: ${sv.name}, ${`${sv.license_state ?? ""} License No. ${sv.license_number}`.trim()}`, M, y, 9, regular, MUTED);
     y -= 12;
   }
-  text(`Electronically signed ${formatDate(snap.issued_on)} through PetVax Office.`, M, y, 8, regular, MUTED);
+  text(assets.draft ? "Unsigned preview" : `Electronically signed ${formatDate(snap.issued_on)} through PetVax Office.`, M, y, 8, regular, MUTED);
 
   // ---------------------------------------------------------------- rabies certificate page(s)
   for (const v of snap.vaccinations.filter((x) => x.is_rabies)) drawRabiesPage(v);
@@ -344,10 +345,12 @@ export async function renderCertificatePdf(snap: CertificateSnapshot, assets: Re
   pages.forEach((p, i) => {
     const fy = 40;
     p.drawLine({ start: { x: M, y: fy + 58 }, end: { x: PAGE_W - M, y: fy + 58 }, thickness: 0.6, color: RULE });
-    p.drawImage(qr, { x: PAGE_W - M - 52, y: fy - 4, width: 52, height: 52 });
+    if (assets.draft) {
+      p.drawText("DRAFT - NOT VALID", {x:78,y:238,size:52,font:bold,color:accent,rotate:degrees(32),opacity:.28});
+    } else p.drawImage(qr, { x: PAGE_W - M - 52, y: fy - 4, width: 52, height: 52 });
     const footerLines = [
       ...(snap.business.footer ? wrap(safe(snap.business.footer), regular, 7.5, PAGE_W - 2 * M - 70) : []),
-      `Verify this certificate: ${snap.verify_url}`,
+      assets.draft ? "DRAFT - NOT VALID" : `Verify this certificate: ${snap.verify_url}`,
       `Certificate ${snap.certificate_number}  |  Page ${i + 1} of ${pages.length}`,
     ];
     footerLines.forEach((l, j) => p.drawText(safe(l), { x: M, y: fy + 36 - j * 10, size: 7.5, font: regular, color: MUTED }));

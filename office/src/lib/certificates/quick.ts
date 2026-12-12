@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
-import { addMonths, todayInNy } from "@/lib/time";
+import { todayInNy } from "@/lib/time";
 import { signerProblems } from "./data";
 import { issueCertificate } from "./issue";
 
@@ -95,7 +95,7 @@ export async function createQuickCertificate(db: Db, input: QuickCertificateInpu
     if (v.lot_expiration && input.administeredOn && v.lot_expiration < input.administeredOn)
       problems.push(`${p.name}: this vial expired before the vaccination date. Please check the lot details.`);
     if (p.is_rabies && !v.duration_months) problems.push(`${p.name}: choose 1 year or 3 years.`);
-    const due = v.next_due_on ?? (v.duration_months && input.administeredOn ? addMonths(input.administeredOn, v.duration_months) : null);
+    const due = v.next_due_on;
     if (due && input.administeredOn && due <= input.administeredOn) problems.push(`${p.name}: next due date must be after the date given.`);
   }
   if (problems.length) return { ok: false, problems };
@@ -113,7 +113,7 @@ export async function createQuickCertificate(db: Db, input: QuickCertificateInpu
       encounter_id: encounterId, pet_id: pet.id, owner_id: ownerId!, product_id: p.id, vaccine_name: p.name, vaccine_type: p.vaccine_type,
       is_rabies: p.is_rabies, manufacturer: v.manufacturer, lot_number: v.lot_number, serial_number: v.serial_number,
       lot_expiration: v.lot_expiration, administered_on: input.administeredOn, route: v.route, site: v.site, duration_months: duration,
-      next_due_on: v.next_due_on ?? (duration ? addMonths(input.administeredOn, duration) : null),
+      next_due_on: v.next_due_on,
       rabies_tag_number: p.is_rabies ? v.rabies_tag_number : null, administered_by: input.issuerId, source: "staff" as const, created_by: input.issuerId,
     };
   })).select("id");

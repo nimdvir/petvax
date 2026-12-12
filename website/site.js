@@ -6,7 +6,7 @@ if (frame) {
   let paused = false;
   function show(playing) {
     frame.src = playing ? frame.dataset.animation : still;
-    toggle.textContent = playing ? 'Ⅱ  Pause animation' : '▷  Play animation';
+    toggle.textContent = playing ? 'Pause animation' : 'Play animation';
     toggle.hidden = false;
   }
   toggle.onclick = () => {

@@ -6,7 +6,7 @@ import { notifyCertificate } from "@/lib/notify";
 import { archiveCertificate, archiveSoap } from "@/lib/drive-archive";
 import { requireStaff } from "@/lib/auth";
 import { fbool, fdate, fint, fnum, fstr, msg } from "@/lib/fd";
-import { addMonths } from "@/lib/time";
+
 import { issueCertificate } from "@/lib/certificates/issue";
 import { publicEnv } from "@/lib/env";
 import type { Database } from "@/lib/database.types";
@@ -92,7 +92,7 @@ async function vaccineFromForm(supabase: Awaited<ReturnType<typeof requireStaff>
   const given = fdate(fd, "administered_on");
   if (!name || !given) return { error: "Choose a vaccine and the date given." } as const;
   const duration = fint(fd, "duration_months") ?? product?.default_interval_months ?? null;
-  const nextDue = fdate(fd, "next_due_on") ?? (duration ? addMonths(given, duration) : null);
+  const nextDue = fdate(fd, "next_due_on");
   return {
     row: {
       product_id: product?.id ?? null,
@@ -131,7 +131,7 @@ export async function addVaccination(encounterId: string, fd: FormData) {
 export async function correctVaccination(encounterId: string, vaccinationId: string, fd: FormData) {
   const { supabase, userId } = await requireStaff(["vet", "admin"]);
   const page = `/visits/${encounterId}`;
-  const old = (await supabase.from("vaccinations").select("*").eq("id", vaccinationId).single()).data;
+  const old = (await supabase.from("vaccinations").select("*").eq("id", vaccinationId).eq("encounter_id", encounterId).single()).data;
   const reason = fstr(fd, "correction_reason");
   if (!old || !reason) redirect(msg(page, "error", "A reason is required for a correction."));
   const v = await vaccineFromForm(supabase, fd);
@@ -149,7 +149,7 @@ export async function voidVaccination(encounterId: string, vaccinationId: string
   const reason = fstr(fd, "correction_reason");
   const page = `/visits/${encounterId}`;
   if (!reason) redirect(msg(page, "error", "A reason is required to void a record."));
-  const r = await supabase.from("vaccinations").update({ status: "voided", correction_reason: reason }).eq("id", vaccinationId);
+  const r = await supabase.from("vaccinations").update({ status: "voided", correction_reason: reason }).eq("id", vaccinationId).eq("encounter_id", encounterId).select("id").single();
   if (r.error) redirect(msg(page, "error", r.error.message));
   redirect(msg(page, "ok", "Vaccination voided.") + "#vaccines");
 }
@@ -159,6 +159,8 @@ export async function issueVisitCertificate(encounterId: string, fd: FormData) {
   const ids = fd.getAll("vaccination_ids").map(String);
   const page = `/visits/${encounterId}`;
   if (!ids.length) redirect(msg(page, "error", "Select at least one vaccine for the certificate."));
+  const selected = await supabase.from("vaccinations").select("id").eq("encounter_id", encounterId).in("id",ids);
+  if (selected.error || selected.data.length !== ids.length) redirect(msg(page, "error", "Check the vaccines for this visit."));
   const r = await issueCertificate(supabase, { vaccinationIds: ids, issuerId: userId, siteUrl: publicEnv.siteUrl });
   if (!r.ok) redirect(msg(page, "error", r.error ?? `Can't issue yet: ${r.readiness.blocking.join(" ")}`));
   const certificateId = r.certificateId;

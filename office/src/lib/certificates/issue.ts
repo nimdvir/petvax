@@ -21,7 +21,7 @@ async function loadLogo(): Promise<RenderAssets["logo"]> {
 async function loadSignature(db: Db, signaturePath: string | null): Promise<RenderAssets["signature"]> {
   if (!signaturePath) return null;
   const res = await db.storage.from("staff-signatures").download(signaturePath);
-  if (res.error || !res.data) return null;
+  if (res.error || !res.data) throw new Error("The saved signature is unavailable.");
   const bytes = new Uint8Array(await res.data.arrayBuffer());
   const isPng = bytes[0] === 0x89 && bytes[1] === 0x50;
   return { bytes, type: isPng ? "png" : "jpg" };
@@ -45,7 +45,7 @@ export async function issueCertificate(db: Db, opts: { vaccinationIds: string[];
 
   const num = await db.rpc("next_certificate_number");
   if (num.error || !num.data) return { ok: false, readiness: draft.readiness, error: num.error?.message ?? "Could not number certificate" };
-  const verificationCode = randomBytes(9).toString("hex");
+  const verificationCode = randomBytes(24).toString("hex");
   const issuedAt = new Date();
   const snapshot = finalizeSnapshot(draft, num.data, verificationCode, issuedAt, opts.siteUrl);
 
@@ -76,6 +76,11 @@ export async function storeCertificatePdf(db: Db, certificateId: string, petId: 
   const pdfPath = `${petId}/${snapshot.certificate_number}.pdf`;
   const up = await db.storage.from("certificates").upload(pdfPath, pdf, { contentType: "application/pdf", upsert: false });
   if (up.error && !/exists/i.test(up.error.message)) return { ok: false as const, error: up.error.message };
+  if (up.error) {
+    const existing = await db.storage.from("certificates").download(pdfPath);
+    if (!existing.data || sha256Hex(Buffer.from(await existing.data.arrayBuffer())) !== sha256Hex(pdf))
+      return { ok: false as const, error: "The stored file could not be verified. Review it before retrying." };
+  }
   const upd = await db.from("certificates").update({ pdf_path: pdfPath, pdf_sha256: sha256Hex(pdf) }).eq("id", certificateId).select("id").single();
   if (upd.error) return { ok: false as const, error: upd.error.message };
   return { ok: true as const, path: pdfPath, bytes: pdf };

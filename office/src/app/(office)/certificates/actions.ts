@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { sha256Hex } from "@/lib/tokens";
 import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notifyCertificate } from "@/lib/notify";
@@ -20,18 +21,21 @@ export async function emailCertificate(certificateId: string, fd: FormData) {
   const to = cert!.owners?.email;
   if (!to) redirect(msg(page, "error", "This client has no email address on file."));
   if (fstr(fd, "confirm_email") !== to) redirect(msg(page, "error", "Confirm the client's email address before sending."));
-  if (!cert!.pdf_path) redirect(msg(page, "error", "The PDF is missing; open it once to regenerate it."));
+  if (!cert!.pdf_path) redirect(msg(page, "error", "The PDF is missing. Ask the issuing clinician to review it."));
   const file = await supabase.storage.from("certificates").download(cert!.pdf_path!);
   if (file.error || !file.data) redirect(msg(page, "error", "Could not load the PDF."));
+  const bytes = Buffer.from(await file.data!.arrayBuffer());
+  if (!cert!.pdf_sha256 || sha256Hex(bytes) !== cert!.pdf_sha256)
+    redirect(msg(page, "error", "Certificate file could not be verified."));
   const snap = cert!.snapshot as unknown as CertificateSnapshot;
-  const subject = `${snap.pet.name}'s vaccination certificate from ${snap.business.name}`;
+  const subject = `Your document from ${snap.business.name}`;
   const lines = snap.vaccinations.map((v) => `${v.vaccine_name} — given ${formatDate(v.administered_on)}${v.next_due_on ? `, next due ${formatDate(v.next_due_on)}` : ""}`);
   const result = await sendEmail({
     to: to!,
     subject,
     text: `Hi ${cert!.owners?.first_name},\n\nAttached is ${snap.pet.name}'s vaccination certificate (${snap.certificate_number}).\n\n${lines.join("\n")}\n\nThank you,\n${snap.business.name}`,
     html: `<p>Hi ${escapeHtml(cert!.owners?.first_name ?? "")},</p><p>Attached is <strong>${escapeHtml(snap.pet.name)}</strong>'s vaccination certificate (${escapeHtml(snap.certificate_number)}).</p><ul>${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul><p>Thank you,<br>${escapeHtml(snap.business.name)}</p>`,
-    attachments: [{ filename: `${snap.certificate_number}-${snap.pet.name.replace(/[^A-Za-z0-9]+/g, "-")}.pdf`, content: new Uint8Array(await file.data!.arrayBuffer()) }],
+    attachments: [{ filename: `${snap.certificate_number}-${snap.pet.name.replace(/[^A-Za-z0-9]+/g, "-")}.pdf`, content: bytes }],
   });
   await supabase.from("email_deliveries").insert({
     certificate_id: certificateId, owner_id: cert!.owner_id, to_email: to!, subject, provider: result.provider,
