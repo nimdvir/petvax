@@ -34,12 +34,17 @@ gtm='' if preview else re.search('<!-- Google Tag Manager -->.*?<!-- End Google 
 tracking='' if preview else '<noscript><iframe title="Tag manager" src="https://www.googletagmanager.com/ns.html?id=GTM-NHCC2BZN" hidden></iframe></noscript>'
 art=json.loads((root/'office/src/lib/animations.json').read_text())
 shutil.copyfile(root/'office/public/visit.svg',out/'assets/visit.svg')
-for i in range(1,len(art['dogs'])+1):
-    name=f'dog-{i}.svg'
-    shutil.copyfile(here/'stills'/name,out/'assets'/name)
-loader=f'<div id="loading" role="status" hidden data-animation="{esc(art["main"])}"><span></span></div>'
-portrait='<figure><img src="/assets/visit.svg" alt="Michael with two small dogs" width="560" height="315" id="visit"><figcaption><button hidden id="motion" type="button">Play animations</button></figcaption></figure>'
+shutil.copyfile(root/'office/src/lib/pet-art.js',out/'pet-art.js')
+(out/'pet-art').mkdir()
+for i in range(1,len(art['pets'])+1):
+    for name in (f'{i:02}.svg',f'{i:02}-still.svg'):
+        shutil.copyfile(root/'office/public/pet-art'/name,out/'pet-art'/name)
+loader='<div id="loading" role="status" hidden><span></span></div>'
+motion='<button hidden id="motion" type="button">Pause animations</button>'
+portrait=f'<figure><img src="/assets/visit.svg" alt="Michael with two small dogs" width="560" height="315" id="visit" data-animation="{esc(art["main"])}"><figcaption>{motion}</figcaption></figure>'
 accent='<span class="mascot" aria-hidden="true"></span>'
+def divider(kind=''):
+    return f'<div class="pet-divider" aria-hidden="true"><span class="mascot" data-kind="{kind}"></span></div>'
 cta='<a href="/book.html" class="button">Request a visit</a>'
 actions=f'<div class="actions">{cta}<a href="sms:{phone}">Text PetVax</a><a href="tel:{phone}">Call (347) 644-0551</a></div>'
 pages['/guides/leptospirosis-nyc/']=('Leptospirosis vaccination in NYC',
@@ -56,7 +61,7 @@ def breeds(kind):
     data=json.loads((root/'office/src/lib/breeds.json').read_text())
     labels=''.join(f'<li>{esc(v)}</li>' for v in data[kind]+data['other'])
     text='<p>For short-nosed dogs such as French Bulldogs and Pugs, describe how they cope with excitement. For a small dog such as a Chihuahua or Yorkie, explain how they prefer to be handled. For a large or energetic dog, plan a little space away from the entryway.</p>' if kind=='dog' else '<p>Domestic shorthair, medium hair and longhair describe coat types. A shelter record may use DSH, DMH or DLH. For a Maine Coon or Ragdoll, leave space for a large carrier. Tell us if your cat hides from unfamiliar people.</p>'
-    text+=f'<p>Breed alone does not set a vaccine schedule. You can enter a mix, an unlisted name or “Unknown” at intake.</p><label>Find a {kind} breed<input type="search" id="find"></label><output id="matches" aria-live="polite"></output><ul id="breeds">{labels}</ul>'
+    text+=divider(kind)+f'<p>Breed alone does not set a vaccine schedule. You can enter a mix, an unlisted name or “Unknown” at intake.</p><label>Find a {kind} breed<input type="search" id="find"></label><output id="matches" aria-live="polite"></output><ul id="breeds">{labels}</ul>'
     if kind=='cat':
         return text+'<p>These examples are alphabetical. The city dog licensing data cannot establish cat breed popularity.</p>'
     d=json.loads((here/'dogs.json').read_text())
@@ -68,7 +73,9 @@ def breeds(kind):
     <a href="https://data.cityofnewyork.us/Health/NYC-Dog-Licensing-Dataset/nu7n-tubp">NYC Dog Licensing Dataset</a> · Retrieved {d['date']}"""
 
 def questions(n):
-    return ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q,a in faq[:n])
+    return ''.join((divider() if i and i%5==0 else '') +
+                   f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>'
+                   for i,(q,a) in enumerate(faq[:n]))
 def booking():
     provider={'preview':'Preview only. Sending is disabled.','legacy':'FormSubmit will forward your request to PetVax.','office':'PetVax Office will store your request.'}[mode]
     action={'preview':'#','legacy':'https://formsubmit.co/petvaxnyc@gmail.com','office':'https://office.petvax.org/api/public/leads'}[mode]
@@ -85,11 +92,11 @@ def home():
         ('dog-vaccinations','Dog vaccines','Plan for boosters, a new puppy or a daycare deadline.'),
         ('cat-vaccinations','Cat vaccines','Keep your cat in familiar surroundings for the visit.'),
         ('microchipping','Microchipping','Check existing records and ask about chip registration.')],1))
-    return f"""<div class="hero" data-dogs="{esc(json.dumps(art['dogs']))}"><div><span class="eyebrow">House calls · Manhattan, NYC</span>
+    return f"""<div class="hero"><div><span class="eyebrow">House calls · Manhattan, NYC</span>
     <h1>{pages['/'][0]}</h1><p>{price} includes a home visit and one vaccine for your dog or cat.</p>{actions}</div>{portrait}</div>
     <div class="strip"><strong>{accent}Hell’s Kitchen only</strong><span>Unsure whether we visit your block?</span><a href="/service-area/">Check the service area →</a></div>
     <section id="services"><p class="eyebrow">Our services</p><h2 class="accented">Care in familiar surroundings{accent}</h2><div class="cards">{cards}</div></section>
-    <section class="tint" id="about"><h2>How a visit with Michael works</h2>
+    {divider()}<section class="tint" id="about"><h2>How a visit with Michael works</h2>
     <ol><li>Request a visit and tell us about your dog or cat.</li><li>Confirm a time and price with PetVax. Gather any previous records.</li><li>Meet at home, review the plan and ask about follow-up paperwork.</li></ol>
     {link('/about/')} · {link('/service-area/hells-kitchen/')}</section>
     <section id="schedules"><h2 class="accented">Before you book{accent}</h2>{questions(5)}<p>{link('/faq/')}</p></section>
@@ -98,12 +105,16 @@ refs={'/services/rabies-vaccination/':('https://www.nyc.gov/site/doh/health/heal
 def body(path):
     title,desc,sections=pages[path]
     if path=='/':return home()
-    x=f'<article><a href="/">Home</a> / PetVax NYC<h1>{esc(title)}</h1><p class="lede">{esc(desc)}</p>'
+    control='' if path=='/about/' else motion
+    x=f'<article><div class="article-top"><span><a href="/">Home</a> / PetVax NYC</span>{control}</div><h1>{esc(title)}</h1><p class="lede">{esc(desc)}</p>'
     if path=='/about/':x+=portrait
-    if path=='/book.html':x+=booking()
+    if path=='/book.html':x+=booking()+divider()
     if path=='/faq/':x+=questions(len(faq))
     if '-breeds/' in path:x+=breeds(path.split('/')[2].split('-')[0])
-    for h,p in sections:x+=f'<h2>{esc(h)}</h2><p>{esc(p)}</p>'
+    kind='dog' if any(t in path for t in ('/dog-','/puppy-','/leptospirosis-')) else 'cat' if any(t in path for t in ('/cat-','/kitten-')) else ''
+    for i,(h,p) in enumerate(sections):
+        if i==1:x+=divider(kind)
+        x+=f'<h2>{esc(h)}</h2><p>{esc(p)}</p>'
     if path in refs:x+='<a href="{}">{}</a>'.format(*refs[path])
     if path=='/privacy/':
         x+='<p>When enabled, Google Tag Manager loads measurement tools. Avoid including private details in links. Contact us about your privacy choices.</p>'
@@ -134,7 +145,7 @@ for path,(title,desc,_) in pages.items():
 <title>{esc(title)} | PetVax NYC</title>{robots}<meta name="description" content="{esc(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:title" content="{esc(title)} | PetVax NYC"><meta property="og:type" content="website"><meta property="og:url" content="{url}">
 <meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/visit.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="alternate" type="application/json" title="PetVax business information" href="/api/public/business-info.json"><link rel="icon" href="/assets/logo-small.jpeg"><link rel="stylesheet" href="/site.css"><script defer src="/site.js"></script>
+<link rel="alternate" type="application/json" title="PetVax business information" href="/api/public/business-info.json"><link rel="icon" href="/assets/logo-small.jpeg"><link rel="stylesheet" href="/site.css"><link rel="modulepreload" href="/pet-art.js"><script type="module" src="/site.js"></script>
 <script type="application/ld+json">{schema(path,title)}</script>{gtm}</head><body>{tracking}<a class="skip" href="#main">Skip to content</a>
 <header><a class="brand" href="/">PetVax</a><nav aria-label="Main"><a href="/#services">Services</a><a href="/pricing/">Pricing</a><a href="/about/">Michael</a><a href="/service-area/">Area</a><a href="/faq/">FAQ</a></nav>{cta}</header>
 <main id="main">{body(path)}<details><summary>Pet owner guides and records</summary><ul>{guides}</ul></details></main>

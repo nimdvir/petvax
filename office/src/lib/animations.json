@@ -1,6 +1,6 @@
 {
   "main": "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797095345/petvax/petvax-from-video_c3fbwv.svg",
-  "dogs": [
+  "pets": [
     "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797097532/petvax/01-dog-chihuahua_sgzywk.svg",
     "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797097533/petvax/02-dog-yorkshire-terrier_rdylr0.svg",
     "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797097533/petvax/03-dog-french-bulldog_pqbnvq.svg",
@@ -10,6 +10,26 @@
     "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797097685/petvax/07-dog-poodle-doodle_bpqu7x.svg",
     "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797097686/petvax/08-dog-cavalier-king-charles_isombw.svg",
     "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797097687/petvax/09-dog-pomeranian_izona6.svg",
-    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797097688/petvax/10-dog-havanese_sjc9hq.svg"
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797097688/petvax/10-dog-havanese_sjc9hq.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797106941/petvax/11-cat-domestic-shorthair_cjy1bb.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797106944/petvax/12-cat-domestic-longhair_hqjox6.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797106956/petvax/13-cat-domestic-medium-hair_t6fa7t.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797104586/petvax/14-cat-american-shorthair_wfhe6f.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797104587/petvax/15-cat-ragdoll_zy4lak.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797104589/petvax/16-cat-british-shorthair_zeeszc.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797104599/petvax/17-cat-maine-coon_azh4ox.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797104601/petvax/18-cat-siamese_quq66w.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797104603/petvax/19-cat-russian-blue_wtepol.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797105179/petvax/20-cat-scottish-fold_y3vnjk.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797105323/petvax/21-duo-chihuahua-domestic-shorthair_xdbx7u.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797105325/petvax/22-duo-yorkshire-terrier-domestic-longhair_bilyah.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797105327/petvax/23-duo-french-bulldog-domestic-medium-hair_npsys4.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797105334/petvax/24-duo-shih-tzu-american-shorthair_mhdltp.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797105336/petvax/25-duo-labrador-retriever-ragdoll_pynepw.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797105338/petvax/26-duo-maltese-british-shorthair_au1abr.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797105344/petvax/27-duo-poodle-doodle-maine-coon_ijx8n2.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797105347/petvax/28-duo-cavalier-king-charles-siamese_wtxh2p.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797105349/petvax/29-duo-pomeranian-russian-blue_dylswu.svg",
+    "https://res.cloudinary.com/dkndq6lyz/image/upload/v1797105356/petvax/30-duo-havanese-scottish-fold_fzccr0.svg"
   ]
 }

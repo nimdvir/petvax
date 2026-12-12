@@ -86,3 +86,9 @@ figcaption{min-height:3rem}
 #loading{position:fixed;z-index:3;pointer-events:none;bottom:calc(5.5rem + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:.6rem;background:white;color:var(--ink);padding:.5rem 1rem;box-shadow:0 3px 24px #202f3224;border-radius:1rem;font-size:.925rem;font-weight:600;width:max-content;max-width:92%}
 #loading img{order:-1;border-radius:.5rem}
 @media(max-width:800px){.strip strong{font-size:1.6rem}.strip strong .mascot{width:4rem}}
+.article-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.25rem;min-height:3rem}
+.pet-divider{display:flex;align-items:center;gap:1.25rem;margin:1.5rem 0}
+.pet-divider::before,.pet-divider::after{content:"";height:1px;background:var(--rule);flex:1}
+.pet-divider .mascot{width:clamp(6rem,14vw,9rem)}
+.pet-divider+h2{margin-top:1rem}
+#services+.pet-divider{margin-top:0}

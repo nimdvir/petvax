@@ -1,12 +1,13 @@
+import { isPaused, nextPet, petArt } from './pet-art.js';
+
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const loader = document.querySelector('#loading');
-const primary = loader.dataset.animation;
 const frame = document.querySelector('#visit');
 const toggle = document.querySelector('#motion');
-let paused = false;
+let paused = isPaused();
 const plays = () => !paused && !motion.matches && !document.hidden && !navigator.connection?.saveData;
 
-// URLs come only from the build manifest. Never insert third-party SVG markup.
+// Use <img> only. A failed animation falls back to its own first frame, then text alone.
 function display(img, animate) {
   const src = animate && !img.dataset.failed ? img.dataset.animation : img.dataset.still;
   if (img.getAttribute('src') === src) return;
@@ -20,104 +21,130 @@ function display(img, animate) {
   };
   img.src = src;
 }
-function artwork(url, poster, width, height) {
-  const img = new Image(width, height);
+function artwork({animation, still}, width) {
+  const img = new Image(width, width * 3 / 4);
   img.alt = '';
   img.referrerPolicy = 'no-referrer';
   img.decoding = 'async';
   img.fetchPriority = 'low';
-  img.dataset.animation = url;
-  img.dataset.still = poster;
+  img.dataset.animation = animation;
+  img.dataset.still = still;
   return img;
 }
 
-let start, stop;
+const visible = new Set();
+let start, stop, busy, waiting, frozen;
+function refreshArt() {
+  const play = plays();
+  toggle.hidden = motion.matches || !!navigator.connection?.saveData;
+  toggle.textContent = paused ? 'Play animations' : 'Pause animations';
+  if (busy) display(busy, play && !frozen);
+  // Only the illustration closest to the reader moves. A pending loader takes priority.
+  let active, nearest = Infinity;
+  if (play && !busy) {
+    for (const img of visible) {
+      const box = img.getBoundingClientRect();
+      const distance = Math.abs(box.top + box.height / 2 - innerHeight / 2);
+      if (distance < nearest) {
+        nearest = distance;
+        active = img;
+      }
+    }
+  }
+  for (const img of visible) display(img, img === active);
+}
+
 function finishLoading() {
   clearTimeout(start);
   clearTimeout(stop);
+  waiting = null;
   loader.hidden = true;
-  loader.querySelector('img')?.remove();
+  busy?.remove();
+  busy = null;
+  refreshArt();
 }
-function loading(label) {
+function loading(label, reason = 'request') {
   finishLoading();
+  waiting = reason;
   start = setTimeout(() => {
-    const img = artwork(primary, '/assets/visit.svg', 80, 45);
+    busy = artwork(petArt(nextPet()), 88);
+    frozen = false;
     loader.querySelector('span').textContent = label;
-    loader.append(img);
+    loader.append(busy);
     loader.hidden = false;
-    display(img, plays());
-    stop = setTimeout(finishLoading, 4200);
+    refreshArt();
+    stop = setTimeout(() => {
+      if (reason === 'navigation') return finishLoading();
+      frozen = true;
+      refreshArt();
+    }, 4200);
   }, 300);
 }
 if (document.readyState !== 'complete') {
-  loading('Loading PetVax…');
-  window.addEventListener('load', finishLoading, {once:true});
+  loading('Loading PetVax…', 'initial');
+  window.addEventListener('load', () => {
+    if (waiting === 'initial') finishLoading();
+  }, {once:true});
 }
-window.addEventListener('pageshow', finishLoading);
-
-const visible = new Set();
-function refreshArt() {
-  const play = plays();
-  const busy = loader.querySelector('img');
-  if (busy && !play) display(busy, false);
-  if (!frame) return;
-  toggle.hidden = motion.matches || !!navigator.connection?.saveData;
-  toggle.textContent = paused ? 'Play animations' : 'Pause animations';
-  // Animate only the illustration closest to the reader's current section.
-  let active, nearest = Infinity;
-  for (const img of visible) {
-    const box = img.getBoundingClientRect();
-    const distance = Math.abs(box.top + box.height / 2 - innerHeight / 2);
-    if (distance < nearest) {
-      nearest = distance;
-      active = img;
-    }
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    paused = isPaused();
+    finishLoading();
   }
-  for (const img of visible) display(img, play && img === active);
-}
+});
+// Real same-tab navigations only. Never delay a fast page, anchor jump or modified click.
+document.addEventListener('click', event => {
+  const link = event.target.closest?.('a');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+      event.altKey || event.shiftKey || link.target || link.hasAttribute('download') ||
+      link.origin !== location.origin || link.pathname === location.pathname || waiting === 'request') return;
+  loading('Loading PetVax…', 'navigation');
+});
+
+toggle.onclick = () => {
+  paused = !paused;
+  try { sessionStorage.setItem('petvax.pause', paused ? '1' : '0'); } catch { /* Per-page control. */ }
+  refreshArt();
+};
+const images = [];
 if (frame) {
   frame.dataset.still = frame.getAttribute('src');
-  frame.dataset.animation = primary;
-  toggle.onclick = () => { paused = !paused; refreshArt(); };
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      for (const {target, intersectionRatio} of entries) {
-        if (intersectionRatio >= 0.15) visible.add(target);
-        else {
-          visible.delete(target);
-          if (target.hasAttribute('src')) display(target, false);
-        }
-      }
-      refreshArt();
-    }, {threshold:0.15});
-    observer.observe(frame);
-    let settled;
-    window.addEventListener('scroll', () => {
-      clearTimeout(settled);
-      settled = setTimeout(refreshArt, 120);
-    }, {passive:true});
-    const hero = document.querySelector('[data-dogs]');
-    if (hero) {
-      const dogs = JSON.parse(hero.dataset.dogs);
-      let first = Math.floor(Math.random() * dogs.length);
-      try {
-        const previous = sessionStorage.getItem('petvax.dog');
-        if (previous !== null && /^\d$/.test(previous)) first = (Number(previous) + 1) % dogs.length;
-        sessionStorage.setItem('petvax.dog', first);
-      } catch { /* Storage is optional. */ }
-      document.querySelectorAll('.mascot').forEach((slot, i) => {
-        const index = (first + i * 3) % dogs.length;
-        const img = artwork(dogs[index], '/assets/dog-' + (index + 1) + '.svg', 120, 90);
-        slot.append(img);
-        observer.observe(img);
-      });
-    }
-  } else {
-    visible.add(frame);
-  }
-  refreshArt();
+  images.push(frame);
 }
+// Seven is coprime with 30 and skips past every placement on the previous page.
+const first = nextPet('page') * 7;
+document.querySelectorAll('.mascot').forEach((slot, i) => {
+  const img = artwork(petArt(first + i, slot.dataset.kind), 144);
+  slot.append(img);
+  images.push(img);
+});
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, intersectionRatio} of entries) {
+      if (intersectionRatio >= 0.15) visible.add(target);
+      else {
+        visible.delete(target);
+        if (target.hasAttribute('src')) display(target, false);
+      }
+    }
+    refreshArt();
+  }, {threshold:0.15});
+  images.forEach(img => observer.observe(img));
+  let settled;
+  window.addEventListener('scroll', () => {
+    clearTimeout(settled);
+    settled = setTimeout(refreshArt, 120);
+  }, {passive:true});
+} else {
+  for (const img of images) {
+    img.loading = 'lazy';
+    display(img, false);
+  }
+  if (frame) visible.add(frame);
+}
+refreshArt();
 motion.addEventListener('change', refreshArt);
+navigator.connection?.addEventListener?.('change', refreshArt);
 document.addEventListener('visibilitychange', refreshArt);
 // Only approved sources travel to the request page. Never forward arbitrary URL parameters.
 const source = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();

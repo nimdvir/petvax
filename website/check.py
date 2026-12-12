@@ -3,7 +3,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree import ElementTree
 from urllib.parse import urlsplit
-import json,os,subprocess,sys
+import base64,json,os,subprocess,sys
 os.chdir(Path(__file__).resolve().parent.parent)
 out=Path('_site')
 class Check(HTMLParser):
@@ -41,20 +41,34 @@ for mode in ('legacy','office','preview'):
     assert all(f.split('.')[-1] in {'html','xml','txt','js','jpg','jpeg','css','svg','json'} or f in {'CNAME','.petvax-build'} for f in files)
     assert not any(f.startswith(('office/','.agents/','media/','index-')) for f in files)
     art=json.loads(Path('office/src/lib/animations.json').read_text())
-    assert len(set(art['dogs']))==len(art['dogs'])==10
-    assert all(urlsplit(u).netloc=='res.cloudinary.com' and u.startswith('https://') and u.endswith('.svg')
-               for u in [art['main'],*art['dogs']])
+    assert len(set(art['pets']))==len(art['pets'])==30
+    assert all(u.startswith('https://res.cloudinary.com/dkndq6lyz/image/upload/') and u.endswith('.svg')
+               for u in [art['main'],*art['pets']])
     home=(out/'index.html').read_text()
-    assert home.count('class="mascot"')==4 and all(u in home for u in art['dogs'])
-    for i,url in enumerate([art['main'],*art['dogs']]):
-        if i: assert f'/petvax/{i:02}-dog-' in url
-        name=f'dog-{i}.svg' if i else 'visit.svg'
-        svg=ElementTree.parse(out/'assets'/name).getroot()
-        assert svg.attrib['viewBox']==('0 0 640 480' if i else '0 0 560 315')
-        ns='{http://www.w3.org/2000/svg}'
-        assert [el.tag for el in svg.iter()]==[ns+'svg',ns+'image']
-        assert svg[0].attrib['href'].startswith('data:image/jpeg;base64,')
-        assert set(svg[0].attrib)=={'width','height','href'}
+    assert home.count('class="mascot"')==5 and art['main'] in home
+    ns='{http://www.w3.org/2000/svg}'
+    portrait=ElementTree.parse(out/'assets/visit.svg').getroot()
+    assert portrait.attrib['viewBox']=='0 0 560 315'
+    assert [el.tag for el in portrait.iter()]==[ns+'svg',ns+'image']
+    assert portrait[0].attrib['href'].startswith('data:image/jpeg;base64,')
+    assert set(portrait[0].attrib)=={'width','height','href'}
+    assert sum(f.startswith('pet-art/') for f in files)==60
+    for i,url in enumerate(art['pets'],1):
+        kind=('dog','cat','duo')[(i-1)//10]
+        assert f'/petvax/{i:02}-{kind}-' in url
+        paths=[out/'pet-art'/f'{i:02}{suffix}.svg' for suffix in ('','-still')]
+        assert paths[0].stat().st_size < 102400 and paths[1].stat().st_size < 20000
+        motion,still=[ElementTree.parse(file).getroot() for file in paths]
+        assert motion.attrib==still.attrib=={'viewBox':'0 0 320 240'}
+        assert [el.tag for el in motion.iter()]==[ns+'svg',ns+'style']+[ns+'image']*6
+        assert [el.tag for el in still.iter()]==[ns+'svg',ns+'image']
+        assert motion[0].text.count('3.3s step-end infinite')==5 and 'prefers-reduced-motion' in motion[0].text
+        assert 'url(' not in motion[0].text and '@import' not in motion[0].text
+        assert still[0].attrib==motion[1].attrib
+        for frame in motion[1:]:
+            assert set(frame.attrib)<={'width','height','href','class'}
+            mime,data=frame.attrib['href'].split(',',1)
+            assert mime=='data:image/webp;base64' and base64.b64decode(data,validate=True)[8:12]==b'WEBP'
     info=json.loads((out/'api/public/business-info.json').read_text())
     assert info['offer']['price']==75 and info['requiresConfirmation'] and 'Hell’s Kitchen' in info['serviceArea']
     assert set(info)=={'version','name','url','phone','verifiedOn','serviceArea','services','offer','requestUrl','requiresConfirmation','emergencyCare'}
@@ -70,6 +84,9 @@ for mode in ('legacy','office','preview'):
     for route in routes:
         filename=route[1:]+('index.html' if route.endswith('/') else '')
         s=(out/filename).read_text()
+        assert 'class="pet-divider"' in s and 'class="mascot"' in s
+        assert 'type="module" src="/site.js"' in s and not any(url in s for url in art['pets'])
+        assert s.count('id="motion"')==s.count('id="loading"')==1
         doc=Check()
         doc.feed(s)
         assert doc.count==1 and doc.canonical=='https://www.petvax.org'+route and doc.graph[2]['url']==doc.canonical
