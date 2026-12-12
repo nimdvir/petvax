@@ -3,6 +3,14 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      stock_lots: {
+        Row: {id:string; product_id:string; lot:string; expires:string; balance:number};
+        Insert: never; Update: never; Relationships: [];
+      };
+      stock_movements: {
+        Row: {id:string; stock_id:string; delta:number; reason:string; vaccination_id:string|null; actor:string; recorded_at:string};
+        Insert: never; Update: never; Relationships: [];
+      };
       visit_leads: {
         Row: { id:string; created_at:string; updated_at:string; name:string; method:"phone"|"text"|"email"; contact:string; species:string; service:string; message:string; timing:string; source:string; utm:string; consent_version:string; status:string };
         Insert: never;
@@ -1560,9 +1568,13 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      followup_queue: {
+        Row:{vaccination_id:string;pet_id:string;owner_id:string;next_due_on:string;days_before:number;review_on:string};
+        Relationships:[];
+      };
     };
     Functions: {
+      adjust_stock: {Args:{p_key:string;p_product:string;p_lot:string;p_expiry:string;p_change:number;p_reason:string};Returns:undefined};
       receive_visit_lead: { Args:{payload:Json}; Returns:boolean };
       claim_lead_notification: { Args:Record<PropertyKey,never>; Returns:{lead_id:string;attempts:number}[] };
       next_certificate_number: { Args: Record<PropertyKey, never>; Returns: string };

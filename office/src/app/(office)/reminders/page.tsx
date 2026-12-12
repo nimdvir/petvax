@@ -9,6 +9,8 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const { supabase } = await requireStaff();
   const today = todayInNy();
+  const review=await supabase.from("followup_queue").select("vaccination_id, days_before").eq("review_on",today);
+  const todayIds=new Set(review.data?.map(r=>r.vaccination_id));
   const months = Math.min(Math.max(Number(sp.months ?? 2), 1), 12);
   const { data } = await supabase.from("vaccinations")
     .select("id, pet_id, vaccine_type, vaccine_name, next_due_on, administered_on, pets(name, deceased), owners(id, first_name, last_name, phone, email, preferred_contact)")
@@ -21,22 +23,23 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader title="Vaccines due" subtitle={`Overdue (last 3 months) and due in the next ${months} months`} />
+      <p className="mb-3">{review.error?"Follow-up queue unavailable.":todayIds.size+" records to review today (30 or 7 days before, on the due date or 14 days after)."} Check consent and contact preferences first. No automatic messages.</p>
       <div className="mb-3 flex gap-2 text-sm">{[1, 2, 3, 6].map((m) => <Link key={m} href={`/reminders?months=${m}`} className={`rounded-full border px-3 py-1 ${m === months ? "border-brand-700 bg-brand-50" : ""}`}>{m} mo</Link>)}</div>
       <Card>
         {rows.length ? (
           <Table head={["Due", "Pet", "Vaccine", "Client", "Reach out"]}>
             {rows.map((v) => {
               const o = v.owners;
-              const text = `Hi ${o?.first_name}, ${v.pets?.name}'s ${v.vaccine_name} is due ${formatDate(v.next_due_on)}. Reply to book a PetVax house call!`;
+              const text = `Hi ${o?.first_name}, please contact PetVax about a follow-up visit.`;
               return (
                 <tr key={v.id}>
-                  <Td>{formatDate(v.next_due_on)} {v.next_due_on! < today && <Badge color="red">overdue</Badge>}</Td>
+                  <Td>{todayIds.has(v.id) && <Badge>Review today</Badge>} {formatDate(v.next_due_on)} {v.next_due_on! < today && <Badge color="red">overdue</Badge>}</Td>
                   <Td><Link className="text-brand-700 underline" href={`/pets/${v.pet_id}`}>{v.pets?.name}</Link></Td>
                   <Td>{v.vaccine_name}</Td>
                   <Td><Link className="underline" href={`/clients/${o?.id}`}>{o?.first_name} {o?.last_name}</Link></Td>
                   <Td className="space-x-2 whitespace-nowrap">
                     {o?.phone && <a className="text-brand-700 underline" href={`sms:${o.phone.replace(/\D/g, "")}?&body=${encodeURIComponent(text)}`}>Text</a>}
-                    {o?.email && <a className="text-brand-700 underline" href={`mailto:${o.email}?subject=${encodeURIComponent(`${v.pets?.name}'s vaccine is due`)}&body=${encodeURIComponent(text)}`}>Email</a>}
+                    {o?.email && <a className="text-brand-700 underline" href={`mailto:${o.email}?subject=${encodeURIComponent(`PetVax follow-up`)}&body=${encodeURIComponent(text)}`}>Email</a>}
                   </Td>
                 </tr>
               );

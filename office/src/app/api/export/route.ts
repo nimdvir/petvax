@@ -3,7 +3,7 @@ import { getApiStaff } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-const TABLES = ["visit_leads", "lead_notifications", "owners", "pets", "pet_owners", "appointments", "appointment_pets", "intake_submissions", "signed_consents",
+const TABLES = ["stock_lots", "stock_movements", "visit_leads", "lead_notifications", "owners", "pets", "pet_owners", "appointments", "appointment_pets", "intake_submissions", "signed_consents",
   "encounters", "soap_notes", "soap_note_revisions", "vaccinations", "vaccine_products", "certificates", "certificate_vaccinations",
   "email_deliveries", "documents", "form_templates", "form_versions", "staff_profiles", "app_settings", "external_ids", "import_runs"] as const;
 
