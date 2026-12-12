@@ -1,4 +1,5 @@
 "use client";
+import { BreedOptions } from "./breed-options";
 import { useCallback, useMemo, useState } from "react";
 import type { AnswerGroup, FormField, FormSchema } from "@/lib/forms/schema";
 import { US_STATES, isVisible } from "@/lib/forms/schema";
@@ -109,6 +110,7 @@ function FieldInput({ field, value, onChange, error, name }: { field: FormField;
       ) : (
         <input
           className={inputCls(!!error)}
+          list={field.mapsTo === "pet.breed" ? id + "-options" : undefined}
           type={field.type === "phone" ? "tel" : field.type === "number" ? "text" : field.type}
           inputMode={field.type === "number" ? "decimal" : field.type === "phone" ? "tel" : undefined}
           autoComplete={
@@ -122,6 +124,7 @@ function FieldInput({ field, value, onChange, error, name }: { field: FormField;
           {...common}
         />
       )}
+      {field.mapsTo === "pet.breed" && <BreedOptions id={id + "-options"} />}
       {help}{err}
     </label>
   );

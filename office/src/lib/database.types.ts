@@ -3,6 +3,18 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      visit_leads: {
+        Row: { id:string; created_at:string; updated_at:string; name:string; method:"phone"|"text"|"email"; contact:string; species:string; service:string; message:string; timing:string; source:string; utm:string; consent_version:string; status:string };
+        Insert: never;
+        Update: { status:string };
+        Relationships: [];
+      };
+      lead_notifications: {
+        Row: { lead_id:string; state:string; attempts:number; available_at:string; delivered_at:string|null };
+        Insert: never;
+        Update: { state?:string; delivered_at?:string; available_at?:string };
+        Relationships: [{foreignKeyName:"lead_notifications_lead_id_fkey";columns:["lead_id"];isOneToOne:true;referencedRelation:"visit_leads";referencedColumns:["id"]}];
+      };
       app_settings: {
         Row: {
           address: string | null;
@@ -1551,6 +1563,8 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      receive_visit_lead: { Args:{payload:Json}; Returns:boolean };
+      claim_lead_notification: { Args:Record<PropertyKey,never>; Returns:{lead_id:string;attempts:number}[] };
       next_certificate_number: { Args: Record<PropertyKey, never>; Returns: string };
       publish_form_version: { Args: { p_version_id: string }; Returns: undefined };
     };

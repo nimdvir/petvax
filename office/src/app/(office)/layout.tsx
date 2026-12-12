@@ -6,6 +6,7 @@ export default async function OfficeLayout({ children }: { children: React.React
   const { profile } = await requireStaff();
   const links = [
     { href: "/", label: "Today" },
+    { href: "/leads", label: "Requests" },
     { href: "/appointments", label: "Appointments" },
     { href: "/certificates", label: "Certificates" },
     { href: "/clients", label: "Clients" },

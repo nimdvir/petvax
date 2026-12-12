@@ -1,4 +1,5 @@
 import type { Database } from "@/lib/database.types";
+import { BreedOptions } from "./breed-options";
 import { US_STATES } from "@/lib/forms/schema";
 import { Field, Input, Select, Textarea } from "./ui";
 
@@ -38,7 +39,7 @@ export function PetFields({ p }: { p?: Partial<Pet> }) {
       <Field label="Species *">
         <Select name="species" defaultValue={p?.species ?? "dog"}><option value="dog">Dog</option><option value="cat">Cat</option><option value="other">Other</option></Select>
       </Field>
-      <Field label="Breed"><Input name="breed" defaultValue={p?.breed ?? ""} /></Field>
+      <Field label="Breed"><BreedOptions id="pet-breeds" /><Input list="pet-breeds" name="breed" defaultValue={p?.breed ?? ""} /></Field>
       <Field label="Color"><Input name="color" defaultValue={p?.color ?? ""} /></Field>
       <Field label="Sex">
         <Select name="sex" defaultValue={p?.sex ?? "unknown"}><option value="unknown">Unknown</option><option value="male">Male</option><option value="female">Female</option></Select>
