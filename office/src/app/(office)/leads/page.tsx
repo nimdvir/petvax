@@ -46,8 +46,11 @@ export default async function Leads({searchParams}:{searchParams:Promise<Record<
   const status=z.enum(statuses).catch("new").parse(params.status);
   const page=z.coerce.number().int().min(1).max(100000).catch(1).parse(params.page);
   const outcomes = await supabase.from("request_outcomes").select("*").order("requests",{ascending:false});
-  const {data,error}=await supabase.from("visit_leads").select("*,lead_notifications(state)")
-    .eq("status",status).order("created_at",{ascending:false}).range((page-1)*25,page*25);
+  const failed=params.alerts==="failed";
+  const filter=failed ? "alerts=failed" : "status="+status;
+  const query=supabase.from("visit_leads").select("*,lead_notifications(state)");
+  const {data,error}=await (failed ? query.eq("lead_notifications.state","failed").not("lead_notifications","is",null)
+    : query.eq("status",status)).order("created_at",{ascending:false}).range((page-1)*25,page*25);
   return <>
     <PageHeader title="Visit requests" subtitle="Verify the owner before creating a client. Changing status does not book a visit or send a message."/>
     <Flash params={params} />
@@ -64,7 +67,7 @@ export default async function Leads({searchParams}:{searchParams:Promise<Record<
           </tr>)}</tbody>
         </table></div>}
     </details>
-    <nav className="mb-5 flex flex-wrap gap-4">{statuses.map(s=><a className="underline capitalize" aria-current={s===status?"page":undefined} key={s} href={"/leads?status="+s}>{s}</a>)}</nav>
+    <nav className="mb-5 flex flex-wrap gap-4">{statuses.map(s=><a className="underline capitalize" aria-current={!failed && s===status?"page":undefined} key={s} href={"/leads?status="+s}>{s}</a>)}<a className="underline" aria-current={failed?"page":undefined} href="/leads?alerts=failed">Failed alerts</a></nav>
     {error ? <p role="alert">Requests unavailable. Check the Office connection and migrations.</p> :
       data.length===0 ? <Empty>No requests in this view.</Empty> : data.slice(0,25).map(row =>
       <Card key={row.id} title={row.name}>
@@ -82,7 +85,7 @@ export default async function Leads({searchParams}:{searchParams:Promise<Record<
           <summary className="cursor-pointer py-2">{row.appointment_id ? "Linked appointment" : "Link an existing appointment"}</summary>
           <form action={matchVisit} className="grid justify-items-start gap-3">
             <input type="hidden" name="id" value={row.id}/><input type="hidden" name="version" value={row.updated_at}/>
-            <input type="hidden" name="status" value={status}/>
+            <input type="hidden" name="status" value={row.status}/>
             {row.appointment_id ? <>
               <a className="underline" href={"/appointments/"+row.appointment_id}>Open appointment</a>
               <input type="hidden" name="unlink" value="yes"/>
@@ -95,7 +98,7 @@ export default async function Leads({searchParams}:{searchParams:Promise<Record<
           </form>
         </details>
       </Card>)}
-    {page>1 && <a href={"/leads?status="+status+"&page="+(page-1)}>Previous </a>}
-    {data && data.length>25 && <a href={"/leads?status="+status+"&page="+(page+1)}>Next</a>}
+    {page>1 && <a href={"/leads?"+filter+"&page="+(page-1)}>Previous </a>}
+    {data && data.length>25 && <a href={"/leads?"+filter+"&page="+(page+1)}>Next</a>}
   </>;
 }
