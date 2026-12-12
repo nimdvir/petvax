@@ -80,8 +80,8 @@ def home():
         ('cat-vaccinations','Cat vaccines','Keep your cat in familiar surroundings for the visit.'),
         ('microchipping','Microchipping','Check existing records and ask about chip registration.')],1))
     return f"""<div class="hero"><div><span class="eyebrow">House calls · Manhattan, NYC</span>
-    <h1>{pages['/'][0]}</h1><p>Dog and cat vaccinations at your door, without the trip to a clinic.</p>{actions}</div>{portrait}</div>
-    <div class="strip"><strong>{price} for a home visit</strong><span>Includes one vaccine for one pet.</span><a href="/pricing/">See what’s included →</a></div>
+    <h1>{pages['/'][0]}</h1><p>{price} includes a home visit and one vaccine for your dog or cat.</p>{actions}</div>{portrait}</div>
+    <div class="strip"><strong>Hell’s Kitchen only</strong><span>Unsure whether we visit your block?</span><a href="/service-area/">Check the service area →</a></div>
     <section id="services"><p class="eyebrow">Our services</p><h2>Care in familiar surroundings</h2><div class="cards">{cards}</div></section>
     <section class="tint" id="about"><h2>How a visit with Michael works</h2>
     <ol><li>Request a visit and tell us about your dog or cat.</li><li>Confirm a time and price with PetVax. Gather any previous records.</li><li>Meet at home, review the plan and ask about follow-up paperwork.</li></ol>

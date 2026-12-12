@@ -70,3 +70,11 @@ footer{padding-bottom:6rem}
 html{scroll-padding-bottom:6rem}
 }
 @media(max-width:420px){#breeds{grid-template-columns:1fr}header .button{padding:.8rem}header .brand{font-size:1.7rem}.actions{gap:.65rem}}
+h1{text-wrap:balance}
+#motion{min-height:44px}
+@media(max-width:800px){
+.hero{padding:1.6rem 0}
+.hero .actions{margin:1.1rem 0}
+.hero .actions a[href^="tel"]{display:none}
+.hero figure{margin-top:1.2rem}
+}
