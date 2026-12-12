@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createQuickCertificate, parseQuickForm } from "@/lib/certificates/quick";
-import { todayInNy } from "@/lib/time";
+import { addMonths, todayInNy } from "@/lib/time";
 import { adminClient, makeUser, uniq } from "./helpers";
 import { pdfToText } from "../pdf-text";
 
@@ -53,6 +53,7 @@ describe("one-step certificate", () => {
     const r = await createQuickCertificate(tech.client, {
       ...parseQuickForm(petId, form({
         administered_on: today, vaccine: dhpp.id, notes: "Healthy puppy exam. T 101.5 F.",
+        [`${dhpp.id}.next_due_on`]: addMonths(today, 11),
         [`${dhpp.id}.manufacturer`]: "TestPharma", [`${dhpp.id}.lot_number`]: "DH-NEW", [`${dhpp.id}.route`]: "SC", [`${dhpp.id}.duration_months`]: "12",
       })), issuerId: tech.userId, siteUrl: "https://office.example.test",
     });
@@ -62,7 +63,7 @@ describe("one-step certificate", () => {
     expect(cert.encounter_id).toBe(r.encounterId);
     const v = cert.certificate_vaccinations[0].vaccinations!;
     expect(v).toMatchObject({ lot_number: "DH-NEW", administered_by: tech.userId });
-    expect(v.next_due_on! > today).toBe(true);
+    expect(v.next_due_on).toBe(addMonths(today, 11));
     const pdf = new Uint8Array(await (await tech.client.storage.from("certificates").download(cert.pdf_path!)).data!.arrayBuffer());
     const t = pdfToText(pdf).replace(/\s+/g, " ");
     for (const s of ["DH-NEW", "Earlier doses: Oct 10, 2026", "Healthy puppy exam. T 101.5 F.", "LVT, VTS"]) expect(t).toContain(s);

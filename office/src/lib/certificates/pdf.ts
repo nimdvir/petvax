@@ -91,8 +91,8 @@ export async function renderCertificatePdf(snap: CertificateSnapshot, assets: Re
   if (assets.logo) logo = assets.logo.type === "png" ? await doc.embedPng(assets.logo.bytes) : await doc.embedJpg(assets.logo.bytes);
   let sigImg: PDFImage | null = null;
   if (!assets.draft && assets.signature) sigImg = assets.signature.type === "png" ? await doc.embedPng(assets.signature.bytes) : await doc.embedJpg(assets.signature.bytes);
-  const qrPng = await QRCode.toBuffer(snap.verify_url, { type: "png", margin: 1, width: 240, errorCorrectionLevel: "M" });
-  const qr = await doc.embedPng(qrPng);
+  const qrPng = assets.draft ? null : await QRCode.toBuffer(snap.verify_url, { type: "png", margin: 1, width: 240, errorCorrectionLevel: "M" });
+  const qr = qrPng ? await doc.embedPng(qrPng) : null;
 
   const pages: PDFPage[] = [];
   let page!: PDFPage;
@@ -347,7 +347,7 @@ export async function renderCertificatePdf(snap: CertificateSnapshot, assets: Re
     p.drawLine({ start: { x: M, y: fy + 58 }, end: { x: PAGE_W - M, y: fy + 58 }, thickness: 0.6, color: RULE });
     if (assets.draft) {
       p.drawText("DRAFT - NOT VALID", {x:78,y:238,size:52,font:bold,color:accent,rotate:degrees(32),opacity:.28});
-    } else p.drawImage(qr, { x: PAGE_W - M - 52, y: fy - 4, width: 52, height: 52 });
+    } else if (qr) p.drawImage(qr, { x: PAGE_W - M - 52, y: fy - 4, width: 52, height: 52 });
     const footerLines = [
       ...(snap.business.footer ? wrap(safe(snap.business.footer), regular, 7.5, PAGE_W - 2 * M - 70) : []),
       assets.draft ? "DRAFT - NOT VALID" : `Verify this certificate: ${snap.verify_url}`,

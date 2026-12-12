@@ -80,7 +80,7 @@ describe("certificate PDF", () => {
 });
 
 it("marks every draft page, omits live verification and makes no signature claim", async () => {
-  const pdf=await renderCertificatePdf(sampleSnapshot(),{draft:true,signature:{bytes:new Uint8Array([1]),type:"png"}});
+  const pdf=await renderCertificatePdf(sampleSnapshot({verify_url:"",verification_code:""}),{draft:true,signature:{bytes:new Uint8Array([1]),type:"png"}});
   const text=pdfToText(pdf);
   for (const page of text.split("\f").filter(p=>p.trim())) expect(page).toContain("DRAFT - NOT VALID");
   expect(text).not.toMatch(/Electronically signed|I hereby certify|https:\/\/|Signature: Test/);
