@@ -1,0 +1,4 @@
+.agents/
+_site/
+.env*
+!.env.example
