@@ -38,7 +38,7 @@ for mode in ('legacy','office','preview'):
     subprocess.run([sys.executable,'website/build.py'],env={**os.environ,'PETVAX_BOOKING':mode},check=True)
     routes={urlsplit(e.text).path for e in ElementTree.parse(out/'sitemap.xml').iterfind('.//{*}loc')}
     files={f.relative_to(out).as_posix() for f in out.rglob('*') if f.is_file()}
-    assert all(f.split('.')[-1] in {'html','xml','txt','js','jpg','jpeg','css','svg'} or f in {'CNAME','.petvax-build'} for f in files)
+    assert all(f.split('.')[-1] in {'html','xml','txt','js','jpg','jpeg','css','svg','json'} or f in {'CNAME','.petvax-build'} for f in files)
     assert not any(f.startswith(('office/','.agents/','media/','index-')) for f in files)
     art=json.loads(Path('office/src/lib/animations.json').read_text())
     assert len(set(art['dogs']))==len(art['dogs'])==10
@@ -55,6 +55,17 @@ for mode in ('legacy','office','preview'):
         assert [el.tag for el in svg.iter()]==[ns+'svg',ns+'image']
         assert svg[0].attrib['href'].startswith('data:image/jpeg;base64,')
         assert set(svg[0].attrib)=={'width','height','href'}
+    info=json.loads((out/'api/public/business-info.json').read_text())
+    assert info['offer']['price']==75 and info['requiresConfirmation'] and 'Hell’s Kitchen' in info['serviceArea']
+    assert set(info)=={'version','name','url','phone','verifiedOn','serviceArea','services','offer','requestUrl','requiresConfirmation','emergencyCare'}
+    if mode!='preview':
+        from urllib.robotparser import RobotFileParser
+        bots=RobotFileParser()
+        bots.parse((out/'robots.txt').read_text().splitlines())
+        for bot in ['Googlebot','Bingbot','OAI-SearchBot','Claude-SearchBot','PerplexityBot']:
+            assert bots.can_fetch(bot,info['url']),bot
+        for bot in ['GPTBot','ClaudeBot','Google-Extended']:
+            assert not bots.can_fetch(bot,info['url']),bot
     docs={}
     for route in routes:
         filename=route[1:]+('index.html' if route.endswith('/') else '')

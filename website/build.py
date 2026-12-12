@@ -134,7 +134,7 @@ for path,(title,desc,_) in pages.items():
 <title>{esc(title)} | PetVax NYC</title>{robots}<meta name="description" content="{esc(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:title" content="{esc(title)} | PetVax NYC"><meta property="og:type" content="website"><meta property="og:url" content="{url}">
 <meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/visit.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/logo-small.jpeg"><link rel="stylesheet" href="/site.css"><script defer src="/site.js"></script>
+<link rel="alternate" type="application/json" title="PetVax business information" href="/api/public/business-info.json"><link rel="icon" href="/assets/logo-small.jpeg"><link rel="stylesheet" href="/site.css"><script defer src="/site.js"></script>
 <script type="application/ld+json">{schema(path,title)}</script>{gtm}</head><body>{tracking}<a class="skip" href="#main">Skip to content</a>
 <header><a class="brand" href="/">PetVax</a><nav aria-label="Main"><a href="/#services">Services</a><a href="/pricing/">Pricing</a><a href="/about/">Michael</a><a href="/service-area/">Area</a><a href="/faq/">FAQ</a></nav>{cta}</header>
 <main id="main">{body(path)}<details><summary>Pet owner guides and records</summary><ul>{guides}</ul></details></main>
@@ -144,7 +144,16 @@ for file in root.glob('confirmation*.html'):
     # Preserve legacy URLs without implying that a click reached the practice.
     msg='Request submitted. Wait for PetVax to confirm the visit.' if file.name=='confirmation-booking.html' else 'Please contact PetVax to confirm your visit.'
     write(file.name,f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Next steps | PetVax</title><link rel="stylesheet" href="/site.css"><main><h1>Next steps</h1><p>{msg}</p><a href="/">Return home</a></main></html>')
-write('robots.txt','User-agent: *\nDisallow: /\n' if preview else (root/'robots.txt').read_text())
+# Keep search discovery independent of model-training preferences.
+training=''.join(f'User-agent: {bot}\nDisallow: /\n\n' for bot in ('GPTBot','ClaudeBot','Google-Extended'))
+write('robots.txt','User-agent: *\nDisallow: /\n' if preview else training+(root/'robots.txt').read_text())
+info={
+    'version':1,'name':facts['name'],'url':base+'/','phone':phone,'verifiedOn':'2026-12-12',
+    'serviceArea':area+', Manhattan, NYC only','services':['At-home dog and cat vaccinations','Microchipping'],
+    'offer':{'currency':'USD','price':facts['price'],'includes':'Home visit with one vaccine for one pet'},
+    'requestUrl':base+'/book.html','requiresConfirmation':True,'emergencyCare':False
+}
+write('api/public/business-info.json',json.dumps(info,ensure_ascii=False,indent=2)+'\n')
 write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{base}{p}</loc></url>\n' for p in pages)+'</urlset>\n')
 write('llms.txt',f'# PetVax\n\nAt-home dog and cat vaccinations and microchipping in {area}, Manhattan only. {price} includes the visit and one vaccine. Contact {phone} for other prices and availability. Requests require confirmation. No emergencies.\n\n'+''.join(f'- [{title}]({base}{p})\n' for p,(title,_,_) in pages.items()))
 print(mode,len(pages),'public routes')

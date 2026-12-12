@@ -21,3 +21,9 @@ The checker builds the three booking variants, validates generated HTML, links, 
 ## Rollback
 
 Rebuild the last approved public commit independently of Office. Switch back to the previous booking provider if the new endpoint is unavailable. Keep outstanding requests and reconcile by request ID. Never replay email jobs before checking delivery state. Do not drop Office tables or reset a live database during rollback.
+
+## Discovery and measurement
+
+The static output includes a versioned, read-only public summary at /api/public/business-info.json. Reconfirm the public facts before changing the verification date. The proposed robots file allows general search crawling and excludes three training agents pending an owner decision. Crawler preferences do not protect sensitive records.
+
+The website forwards an approved campaign source to the booking link. After the approved consent manager sets window.petvaxAnalyticsConsent to true, the data layer can receive phone_click, sms_click and appointment_request for link activations. Only a newly saved Office request emits request_submitted. Revoke the flag on withdrawal. Global Privacy Control suppresses these custom events. Review the GTM container separately before release, including built-in measurements and URL collection. No conversion event is inferred from a confirmation page.

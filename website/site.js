@@ -119,6 +119,27 @@ if (frame) {
 }
 motion.addEventListener('change', refreshArt);
 document.addEventListener('visibilitychange', refreshArt);
+// Only approved sources travel to the request page. Never forward arbitrary URL parameters.
+const source = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
+const campaign = ['gbp','yelp','bing','chatgpt','google','instagram','referral'].includes(source) ? source : '';
+if (campaign) {
+  for (const link of document.querySelectorAll('a[href="/book.html"]')) {
+    link.search = '?utm_source=' + campaign;
+  }
+}
+function measure(event) {
+  if (window.petvaxAnalyticsConsent === true && navigator.globalPrivacyControl !== true) {
+    window.dataLayer?.push({event});
+  }
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest?.('a');
+  if (!link || event.defaultPrevented) return;
+  if (link.protocol === 'tel:') measure('phone_click');
+  else if (link.protocol === 'sms:') measure('sms_click');
+  else if (link.origin === location.origin && link.pathname === '/book.html') measure('appointment_request');
+});
+
 const search = document.querySelector('#find');
 if (search) {
   search.oninput = () => {
@@ -162,8 +183,7 @@ if (form) {
       if (button.disabled) return;
       const payload = Object.fromEntries(new FormData(form));
       payload.key = key;
-      const src = new URLSearchParams(location.search).get('utm_source');
-      if (['gbp','yelp','bing','chatgpt','google','instagram','referral'].includes(src)) payload.utm = src;
+      if (campaign) payload.utm = campaign;
       button.disabled = true;
       result.textContent = 'Sending…';
       loading('Sending your request…');
@@ -184,7 +204,7 @@ if (form) {
           form.hidden = true;
           document.querySelector('#thanks').hidden = false;
           document.querySelector('#thanks').focus();
-          if (data.created) window.dataLayer?.push({event:'request_submitted'});
+          if (data.created) measure('request_submitted');
           return;
         }
       } catch {
