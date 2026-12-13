@@ -91,7 +91,7 @@ for mode in ('legacy','office','preview'):
         doc.feed(s)
         assert doc.count==1 and doc.canonical=='https://www.petvax.org'+route and doc.graph[2]['url']==doc.canonical
         assert ('noindex' in s)==(mode=='preview') and s.count('gtm.js?id=')==int(mode!='preview')
-        assert not any(x in s for x in ['surrounding neighborhoods','Albany','tailwindcss.com','additional vaccine costs','@action','@provider'])
+        assert not any(x in s for x in ['Hell’s Kitchen only','Albany','tailwindcss.com','@action','@provider'])
         docs[route]=doc
     assert len(routes)==len(set(d.name for d in docs.values()))>=20
     for route,d in docs.items():
@@ -103,6 +103,10 @@ for mode in ('legacy','office','preview'):
     assert ('formsubmit.co/' in b)==(mode=='legacy')
     assert ('office.petvax.org/api/public/leads' in b)==(mode=='office')
     assert ('type="submit" disabled' in b)==(mode!='legacy')
-    assert 'Hell’s Kitchen' in b and 'Chelsea' not in b
-    assert len(docs['/faq/'].graph[2]['mainEntity'])==15
+    assert 'Hell’s Kitchen and surrounding neighborhoods' in b and 'Chelsea' not in b
+    assert 'Text Us to Book' in home and 'sms:+13476440551' in home
+    assert 'Each additional vaccine is $75.' in home and 'within 24 hours of vaccination' in home
+    assert 'Pre-vaccination health exam' in home and 'Check the service area' not in home
+    assert info['offer']['additionalVaccinePrice']==75 and 'surrounding neighborhoods' in info['serviceArea']
+    assert len(docs['/faq/'].graph[2]['mainEntity'])==16
     print(len(files),'files,',sum(len(d.links) for d in docs.values()),'local references passed')

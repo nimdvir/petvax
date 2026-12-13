@@ -192,8 +192,8 @@ if (form) {
   };
   const updatePrice = () => {
     document.querySelector('#quote').textContent = f.service.value === 'vaccine' && f.species.value !== 'both'
-      ? form.dataset.price + ' for a visit with one vaccine for one pet.'
-      : 'PetVax will confirm a quote before scheduling.';
+      ? form.dataset.price + ' per visit, including a pre-vaccination health exam and one vaccine for one pet. Each additional vaccine is ' + form.dataset.price + '. Certificate emailed within 24 hours of vaccination.'
+      : 'Each additional vaccine is ' + form.dataset.price + '. PetVax will confirm the total for multiple pets or other services before scheduling.';
   };
   f.method.onchange = updateContact;
   f.service.onchange = f.species.onchange = updatePrice;
@@ -224,8 +224,8 @@ if (form) {
         const data = await response.json();
         if (!response.ok || !data.ok) {
           result.textContent = response.status === 422 ? 'Check your name, contact details and consent.' :
-            response.status === 429 ? 'Please wait before trying again or call us.' :
-            'We could not save your request. Please try again or call us.';
+            response.status === 429 ? 'Please wait before trying again or text us.' :
+            'We could not save your request. Please try again or text us.';
         } else {
           form.reset();
           form.hidden = true;
@@ -235,7 +235,7 @@ if (form) {
           return;
         }
       } catch {
-        result.textContent = 'We could not confirm receipt. Retry here with the same details or call us.';
+        result.textContent = 'We could not confirm receipt. Retry here with the same details or text us.';
       } finally {
         finishLoading();
       }
