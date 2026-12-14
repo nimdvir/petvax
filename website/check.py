@@ -85,10 +85,12 @@ for mode in ('legacy','office','preview'):
         filename=route[1:]+('index.html' if route.endswith('/') else '')
         s=(out/filename).read_text()
         assert 'class="pet-divider"' in s and 'class="mascot"' in s
-        assert 'type="module" src="/site.js"' in s and not any(url in s for url in art['pets'])
+        assert 'type="module" src="/site.js?v=20261214"' in s and not any(url in s for url in art['pets'])
         assert s.count('id="motion"')==s.count('id="loading"')==1
         assert 'Michael' not in s.replace('Michael Christian Anderson, LVT, VTS', ''), route
         assert 'Michael Christian Anderson, LVT, VTS' in s, route
+        assert 'class="site-header" id="navbar"' in s and 'class="header-phone" href="sms:+13476440551"' in s, route
+        assert 'class="header-menu" id="mobile-menu"' in s and '<a href="/about/">About</a>' in s, route
         doc=Check()
         doc.feed(s)
         assert doc.count==1 and doc.canonical=='https://www.petvax.org'+route and doc.graph[2]['url']==doc.canonical
@@ -108,6 +110,11 @@ for mode in ('legacy','office','preview'):
     assert 'Hell’s Kitchen and surrounding neighborhoods' in b and 'Chelsea' not in b
     assert 'Text Us to Book' in home and 'sms:+13476440551' in home
     assert 'Each additional vaccine is $75.' in home and 'within 24 hours of vaccination' in home
+    assert 'class="hero-number">(347) 644-0551' in home and 'href="sms:+13476440551"' in home
+    assert 'id="schedules"' in home and 'Puppy vaccine schedule' in home and 'Cat vaccines' in home
+    assert 'michael2.jpg' in files or 'assets/michael2.jpg' in files
+    css=(out/'site.css').read_text()
+    assert '.site-header{position:sticky;top:0' in css and 'overflow-wrap:anywhere' not in css
     assert 'Pre-vaccination health exam' in home and 'Check the service area' not in home
     assert info['offer']['additionalVaccinePrice']==75 and 'surrounding neighborhoods' in info['serviceArea']
     assert len(docs['/faq/'].graph[2]['mainEntity'])==16

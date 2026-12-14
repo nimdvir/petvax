@@ -24,7 +24,7 @@ pages = {
     'A $75 PetVax visit includes the house call, a pre-vaccination health exam and one vaccine. Each additional vaccine is $75. Your vaccination certificate is emailed within 24 hours of vaccination.',
     [('What is included in $75?', 'We come to your home, perform a vaccination-focused health exam to make sure your pet is healthy enough for the vaccine, administer one vaccine and email your vaccination certificate within 24 hours of vaccination. This is not a comprehensive wellness exam.'),
      ('Additional vaccines', 'Each additional vaccine during the same visit is $75. For example, one vaccine totals $75, two total $150, and three total $225.'),
-     ('Multiple pets or microchipping', 'Text us about multiple pets or microchipping so we can confirm your total before scheduling.')]),
+     ('Multiple pets or microchipping', 'Microchipping is available for $75. Text us about multiple pets or microchipping so we can confirm your total before scheduling.')]),
 '/about/': ('Meet Michael Christian Anderson, LVT, VTS',
     'Michael Christian Anderson, LVT, VTS is the person behind PetVax, a house-call service for dogs and cats in Hell’s Kitchen and surrounding neighborhoods in Manhattan.',
     [('A familiar setting', 'The visit takes place in your home. You can show Michael Christian Anderson, LVT, VTS the records you have, explain what has worked for your pet and ask questions before deciding how to proceed.'),

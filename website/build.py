@@ -24,7 +24,7 @@ def write(path,content):
     file=out/path.lstrip('/')
     file.parent.mkdir(parents=True,exist_ok=True)
     file.write_text(content)
-for asset in ('logo-small.jpeg','visit.jpg'):
+for asset in ('logo-small.jpeg','visit.jpg','michael2.jpg'):
     (out/'assets').mkdir(exist_ok=True)
     shutil.copyfile(root/'assets'/asset,out/'assets'/asset)
 for file in ('site.css','site.js'):
@@ -42,12 +42,21 @@ for i in range(1,len(art['pets'])+1):
         shutil.copyfile(art_dir/'pet-art'/name,out/'pet-art'/name)
 loader='<div id="loading" role="status" hidden><span></span></div>'
 motion='<button hidden id="motion" type="button">Pause animations</button>'
-portrait=f'<figure><img src="/assets/visit.svg" alt="Michael Christian Anderson, LVT, VTS with two small dogs" width="560" height="315" id="visit" data-animation="{esc(art["main"])}"><figcaption>{motion}</figcaption></figure>'
+portrait=f'<figure><img src="/assets/visit.svg" alt="Michael Christian Anderson, LVT, VTS with two small dogs" width="560" height="315" id="visit" data-animation="{esc(art["main"])}"><figcaption><a class="portrait-name" href="/about/">Michael Christian Anderson, LVT, VTS</a>{motion}</figcaption></figure>'
 accent='<span class="mascot" aria-hidden="true"></span>'
 def divider(kind=''):
     return f'<div class="pet-divider" aria-hidden="true"><span class="mascot" data-kind="{kind}"></span></div>'
 cta=f'<a href="sms:{phone}" class="button">Text Us to Book</a>'
-actions=f'<div class="actions">{cta}<a href="/book.html">Request a visit online</a></div>'
+actions=f'<div class="actions">{cta}<a class="secondary-button" href="/book.html">Book online</a></div>'
+nav_links='<a href="/about/">About</a><a href="/#services">Services</a><a href="/pricing/">Pricing</a><a href="/#schedules">Schedules</a><a href="/faq/">FAQ</a><a href="/contact/">Contact</a>'
+text_number=f'<a class="header-phone" href="sms:{phone}" aria-label="Text PetVax at (347) 644-0551"><span>Text us</span><strong>(347) 644-0551</strong></a>'
+site_header=f"""<header class="site-header" id="navbar"><div class="header-inner">
+<a class="brand" href="/" aria-label="PetVax home">PetVax</a>
+<nav class="desktop-nav" aria-label="Main">{nav_links}</nav>
+{text_number}
+<details class="header-menu" id="mobile-menu"><summary aria-label="Menu"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></summary>
+<nav aria-label="Mobile navigation">{nav_links}<a href="/book.html" class="button">Book online</a></nav></details>
+</div></header>"""
 pages['/guides/leptospirosis-nyc/']=('Leptospirosis vaccination in NYC',
     'Bring your dog’s vaccine record and ask your veterinarian whether leptospirosis is listed and when to review it.',
     [('What to bring','Check whether your dog’s record names leptospirosis separately or lists it in a combination product. Bring the record so the clinician can check what was given.'),
@@ -88,20 +97,39 @@ def booking():
     return form+'<p id="thanks" hidden tabindex="-1" class="tint">Request received. Your visit is not confirmed yet. PetVax will contact you to agree on a time.</p>'
 def link(path):
     return f'<a href="{path}">{esc(pages[path][0])}</a>'
+def vaccine_details():
+    return """<div class="information-panel"><h3>Vaccines we offer</h3>
+    <details><summary>Dog vaccines</summary><ul><li><strong>Rabies</strong></li><li><strong>DHPPi:</strong> distemper, hepatitis, parvovirus and parainfluenza</li><li><strong>Leptospirosis</strong></li><li><strong>Bordetella:</strong> kennel cough</li><li><strong>Lyme disease</strong></li><li><strong>Canine influenza</strong></li></ul></details>
+    <details><summary>Cat vaccines</summary><ul><li><strong>Rabies</strong></li><li><strong>FVRCP:</strong> feline viral rhinotracheitis, calicivirus and panleukopenia</li><li><strong>Feline leukemia virus (FeLV)</strong></li></ul></details>
+    <p>Vaccine selection depends on your pet’s age, medical history and lifestyle. Ask us which vaccines are appropriate for your pet.</p></div>"""
+
+def schedule_details():
+    return """<section id="schedules"><h2>Vaccination schedules</h2><p>Plan ahead for your puppy, kitten or adult pet. These are examples from PetVax’s previous vaccination schedules, not a prescription for every pet. Confirm timing and vaccine selection with your veterinarian based on prior records, risk and vaccine labeling.</p>
+    <div class="information-panel">
+    <details><summary>Puppy vaccine schedule</summary><dl class="schedule-list"><dt>8 weeks</dt><dd>Distemper series; discuss Bordetella, Lyme and canine influenza.</dd><dt>12 weeks</dt><dd>Distemper series, leptospirosis series; discuss rabies and any risk-based doses.</dd><dt>16 weeks</dt><dd>Distemper and leptospirosis series follow-up.</dd></dl><p><a href="/guides/puppy-vaccinations/">Preparing for puppy vaccinations</a></p></details>
+    <details><summary>Kitten vaccine schedule</summary><dl class="schedule-list"><dt>8 weeks</dt><dd>FVRCP series.</dd><dt>12 weeks</dt><dd>FVRCP series; discuss feline leukemia and rabies.</dd><dt>16 weeks</dt><dd>FVRCP and feline leukemia series follow-up.</dd></dl><p><a href="/guides/kitten-vaccinations/">Preparing for kitten vaccinations</a></p></details>
+    <details><summary>Adult dog and cat vaccine schedules</summary><p>Adult dogs: review rabies, distemper, leptospirosis and risk-based vaccines. Adult cats: review rabies, FVRCP and feline leukemia where appropriate. Booster intervals depend on the vaccine and your pet’s individual records.</p><p><a href="/services/dog-vaccinations/">Dog vaccinations</a> · <a href="/services/cat-vaccinations/">Cat vaccinations</a></p></details>
+    </div></section>"""
+
 def home():
     cards=''.join(f'<a href="/services/{slug}/"><span>0{i} ↗</span><h3>{name}</h3>{desc}</a>' for i,(slug,name,desc) in enumerate([
         ('dog-vaccinations','Dog vaccines','Plan for boosters, a new puppy or a daycare deadline.'),
         ('cat-vaccinations','Cat vaccines','Keep your cat in familiar surroundings for the visit.'),
         ('microchipping','Microchipping','Check existing records and ask about chip registration.')],1))
     return f"""<div class="hero"><div><span class="eyebrow">House calls · Manhattan, NYC</span>
-    <h1>{pages['/'][0]}</h1><p><strong>{price} per visit</strong> for your dog or cat, including:</p><ul><li>At-home veterinary visit</li><li>Pre-vaccination health exam to make sure your pet is healthy enough to receive the vaccine</li><li>One vaccine</li><li>Vaccination certificate emailed within 24 hours of vaccination</li></ul><p><strong>Each additional vaccine is {price}.</strong></p>{actions}<p class="fine">Texting preferred: <a href="sms:{phone}">(347) 644-0551</a>.</p></div>{portrait}</div>
-    <div class="strip"><strong>{accent}Serving Hell’s Kitchen and surrounding neighborhoods in Manhattan, NYC</strong></div>
-    <section id="services"><p class="eyebrow">Our services</p><h2 class="accented">Care in familiar surroundings{accent}</h2><div class="cards">{cards}</div></section>
-    {divider()}<section class="tint" id="about"><h2>How a visit with Michael Christian Anderson, LVT, VTS works</h2>
+    <h1>{pages['/'][0]}</h1>
+    <p class="hero-intro">Convenient, compassionate care for dogs and cats in the comfort of your home.</p>
+    <div class="hero-contact"><span class="contact-label">Fastest response: text us!</span><a href="sms:{phone}" class="hero-number">(347) 644-0551</a><span>Tap to send a text message.</span><a href="/book.html" class="secondary-button">Book appointment online</a></div>
+    <div class="price-card"><p class="price-lead"><strong>{price}</strong> <span>per visit</span></p><ul><li>At-home veterinary visit</li><li>Pre-vaccination health exam to make sure your pet is healthy enough to receive the vaccine</li><li>One vaccine</li><li>Vaccination certificate emailed within 24 hours of vaccination</li></ul><p><strong>Each additional vaccine is {price}.</strong></p></div></div>{portrait}</div>
+    <div class="strip"><strong>Serving Hell’s Kitchen and surrounding neighborhoods in Manhattan, NYC</strong>{accent}</div>
+    <section id="services"><p class="eyebrow">Our services</p><h2 class="accented">Vaccinations and microchipping{accent}</h2><div class="cards">{cards}</div>{vaccine_details()}</section>
+    {divider()}<section class="tint" id="about"><h2>How a home visit works</h2><p>Meet <a href="/about/"><strong>Michael Christian Anderson, LVT, VTS</strong></a>. PetVax brings vaccination services to your doorstep, so your pet can stay in a familiar environment.</p>
     <ol><li><strong>Text us:</strong> Arrange your at-home vaccination appointment and confirm the time.</li><li><strong>We come to you:</strong> We examine your pet and administer the appropriate vaccine if your pet is healthy enough.</li><li><strong>Receive your certificate:</strong> We email your vaccination certificate within 24 hours of vaccination.</li></ol>
-    {link('/about/')} · {link('/service-area/hells-kitchen/')}</section>
-    <section id="schedules"><h2 class="accented">Before you book{accent}</h2>{questions(5)}<p>{link('/faq/')}</p></section>
-    <section id="contact-form"><h2 class="accented">Ready for a house call?{accent}</h2><p>Serving {area} in Manhattan, NYC. Text us to arrange your visit.</p>{actions}</section>"""
+    <img class="care-photo" src="/assets/michael2.jpg" alt="Michael Christian Anderson, LVT, VTS examining a pet" loading="lazy">
+    <p>{link('/about/')} · {link('/service-area/hells-kitchen/')}</p></section>
+    {schedule_details()}
+    <section id="before-book"><h2 class="accented">Before you book{accent}</h2>{questions(5)}<p>{link('/faq/')}</p></section>
+    <section id="contact-form" class="booking-panel"><h2 class="accented">Book your appointment{accent}</h2><p>Serving {area} in Manhattan, NYC.</p><p><a class="contact-number" href="sms:{phone}">(347) 644-0551</a><br>Texting is preferred.</p>{actions}</section>"""
 refs={'/services/rabies-vaccination/':('https://www.nyc.gov/site/doh/health/health-topics/rabies.page','NYC Health on rabies'),'/guides/leptospirosis-nyc/':('https://www.aaha.org/resources/2022-aaha-canine-vaccination-guidelines/','AAHA canine vaccination guidelines')}
 def body(path):
     title,desc,sections=pages[path]
@@ -140,17 +168,17 @@ guides=''.join('<li>'+link(path)+'</li>' for path in pages if path.startswith(('
 for path,(title,desc,_) in pages.items():
     url=base+path
     robots='<meta name="robots" content="noindex,nofollow">' if preview else ''
-    mobile='' if path=='/book.html' else f'<div class="mobile">{cta}<a href="/book.html">Book online</a></div>'
+    mobile='' if path=='/book.html' else f'<div class="mobile"><a href="sms:{phone}" class="button">Text (347) 644-0551</a><a href="/book.html">Book online</a></div>'
     write(path+('index.html' if path.endswith('/') else ''),f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} | PetVax NYC</title>{robots}<meta name="description" content="{esc(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:title" content="{esc(title)} | PetVax NYC"><meta property="og:type" content="website"><meta property="og:url" content="{url}">
 <meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/visit.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="alternate" type="application/json" title="PetVax business information" href="/api/public/business-info.json"><link rel="icon" href="/assets/logo-small.jpeg"><link rel="stylesheet" href="/site.css"><link rel="modulepreload" href="/pet-art.js"><script type="module" src="/site.js"></script>
+<link rel="alternate" type="application/json" title="PetVax business information" href="/api/public/business-info.json"><link rel="icon" href="/assets/logo-small.jpeg"><link rel="stylesheet" href="/site.css?v=20261214"><link rel="modulepreload" href="/pet-art.js"><script type="module" src="/site.js?v=20261214"></script>
 <script type="application/ld+json">{schema(path,title)}</script>{gtm}</head><body>{tracking}<a class="skip" href="#main">Skip to content</a>
-<header><a class="brand" href="/">PetVax</a><nav aria-label="Main"><a href="/#services">Services</a><a href="/pricing/">Pricing</a><a href="/about/">Michael Christian Anderson, LVT, VTS</a><a href="/service-area/">Area</a><a href="/faq/">FAQ</a></nav>{cta}</header>
+{site_header}
 <main id="main">{body(path)}<details><summary>Pet owner guides and records</summary><ul>{guides}</ul></details></main>
-<footer><p><b>PetVax · {area}, NYC</b><br>For emergencies, contact an emergency animal hospital.</p>
+<footer><p><b>PetVax · {area}, NYC</b><br>Michael Christian Anderson, LVT, VTS<br>For emergencies, contact an emergency animal hospital.</p>
 <nav aria-label="Footer"><a href="/contact/">Contact</a><a href="sms:{phone}">Text (347) 644-0551</a><a href="/privacy/">Privacy</a></nav></footer>{mobile}{loader}</body></html>""")
 for file in root.glob('confirmation*.html'):
     # Preserve legacy URLs without implying that a click reached the practice.

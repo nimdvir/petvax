@@ -1,6 +1,6 @@
-:root{--ink:#202f32;--red:#ae2923;--cream:#fffaf1;--rule:#d8d7ca;--sage:#e5efe9;--white:#fff;scroll-padding-top:1rem}
+:root{--ink:#202f32;--red:#ae2923;--cream:#fffaf1;--rule:#d8d7ca;--sage:#e5efe9;--white:#fff;scroll-padding-top:5.75rem}
 *{box-sizing:border-box}
-body{color:var(--ink);background:var(--cream);margin:0;font:1.07rem/1.58 system-ui,sans-serif;overflow-wrap:anywhere}
+body{color:var(--ink);background:var(--cream);margin:0;font:1.07rem/1.58 system-ui,sans-serif;overflow-wrap:normal;word-break:normal}
 a{color:var(--red);text-underline-offset:.21em}
 a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:3px solid #136694;outline-offset:4px}
@@ -92,3 +92,99 @@ figcaption{min-height:3rem}
 .pet-divider .mascot{width:clamp(6rem,14vw,9rem)}
 .pet-divider+h2{margin-top:1rem}
 #services+.pet-divider{margin-top:0}
+
+/* Restore a compact, sticky contact-first navigation and readable narrow layouts. */
+:root{--cream:#fffaf6;--sage:#f7ece7}
+body{font:1rem/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:720;letter-spacing:-.035em;line-height:1.15;overflow-wrap:normal;word-break:normal}
+h1{font-size:clamp(2rem,5.1vw,3.5rem);text-wrap:pretty}
+h2{font-size:clamp(1.5rem,3.2vw,2.25rem)}
+h3,article h2{font-size:1.35rem}
+.skip{z-index:40}
+.site-header{position:sticky;top:0;z-index:20;display:block;width:100%;padding:0;margin:0;background:white;border-bottom:1px solid var(--rule);box-shadow:0 2px 12px #202f3212}
+.header-inner{width:min(1140px,calc(100% - 1.5rem));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.55rem 0}
+.site-header .brand{flex:none;font:bold 1.95rem system-ui,sans-serif;letter-spacing:-.06em;padding:.45rem 0;line-height:1}
+.desktop-nav{flex:1;justify-content:center;gap:.9rem;flex-wrap:nowrap}
+.desktop-nav a{white-space:nowrap}
+.site-header .header-phone{display:flex;flex:0 0 auto;flex-direction:column;justify-content:center;align-items:center;gap:.1rem;min-height:44px;padding:.45rem .8rem;background:var(--red);color:white;border-radius:.65rem;text-decoration:none;white-space:nowrap;line-height:1.18}
+.header-phone span{font-size:.72rem;font-weight:600;letter-spacing:.025em}
+.header-phone strong{font-size:1.02rem;font-weight:800;letter-spacing:.005em}
+.site-header .header-phone:hover{background:#8d1c17;text-decoration:none}
+.header-menu{display:none;padding:0;border:0}
+.header-menu summary{list-style:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-size:.65rem;line-height:1;gap:.12rem;color:var(--ink)}
+.header-menu summary::-webkit-details-marker{display:none}
+.header-menu nav{display:grid;gap:0;position:absolute;top:100%;left:0;right:0;padding:.6rem 1rem 1rem;background:white;border-bottom:1px solid var(--rule);box-shadow:0 12px 20px #202f321a;max-height:65vh;overflow:auto}
+.header-menu nav a{display:block;min-height:44px;padding:.65rem .8rem;font-size:1rem}
+.header-menu nav a:not(.button){border-bottom:1px solid var(--rule)}
+.header-menu nav .button{color:white;margin-top:.6rem;text-align:center}
+.hero{padding:clamp(1.5rem,4vw,3.25rem) 0;align-items:flex-start;gap:1.5rem}
+.hero>div,.hero figure{min-width:0}
+.hero figure{align-self:center}
+.hero .hero-intro{font-size:1.075rem;line-height:1.5;margin:.75rem 0 1rem}
+.hero-contact{background:var(--red);color:white;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.2rem;padding:1.05rem .9rem;border-radius:.85rem;margin:1rem 0;font-size:.9rem}
+.contact-label{font-size:1.05rem;font-weight:750}
+.hero-number{display:block;color:white;font-size:clamp(1.6rem,5.8vw,2.2rem);font-weight:800;line-height:1.2;white-space:nowrap;padding:.2rem 0;text-decoration:none;min-height:44px}
+.secondary-button{display:inline-block;background:white;color:var(--red);border:1px solid var(--red);border-radius:2rem;text-align:center;min-height:44px;padding:.65rem 1.05rem;text-decoration:none;font-weight:700}
+.hero-contact .secondary-button{margin:.55rem 0 .1rem;border-color:white;font-size:.92rem}
+.price-card{background:white;border:1px solid #e5d5ce;border-radius:.85rem;padding:1.1rem 1.2rem;box-shadow:0 4px 12px #202f3209}
+.hero .price-card p{font-size:1rem;margin:.5rem 0}
+.hero .price-lead{display:flex;align-items:baseline;gap:.45rem;margin:0 0 .65rem}
+.price-lead strong{color:var(--red);font-size:2.35rem;line-height:1;font-weight:800}
+.price-lead span{font-size:1.15rem;font-weight:650}
+.price-card ul{margin:.6rem 0 .9rem;padding:0;list-style:none}
+.price-card li{position:relative;padding-left:1.5rem;margin:.4rem 0}
+.price-card li::before{content:"✓";position:absolute;left:0;color:#426e55;font-weight:800}
+.portrait-name{display:block;text-align:center;font-size:.95rem;font-weight:700;padding:.6rem .25rem;color:var(--ink)}
+figcaption{min-height:0}
+#motion{font-size:.8rem}
+.strip{display:flex;flex-wrap:nowrap;gap:1rem;align-items:center;padding:1.1rem 1.25rem;border:1px solid #e5d5ce}
+.strip strong{display:block;flex:1;min-width:0;font:700 clamp(1.05rem,2.5vw,1.5rem)/1.4 system-ui,sans-serif;overflow-wrap:normal}
+.strip .mascot{width:clamp(3.5rem,9vw,5rem)}
+.accented{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.4rem}
+.accented .mascot{width:clamp(3.5rem,8vw,5rem)}
+.cards{gap:.85rem}
+.cards a{border:1px solid #e5d5ce;border-radius:.85rem;background:white;padding:1rem 1.2rem;box-shadow:0 3px 10px #202f3208}
+.cards h3{color:var(--red);margin:.35rem 0 .5rem}
+.information-panel{border:1px solid #e5d5ce;background:white;border-radius:.85rem;padding:.4rem 1.15rem;margin:1.15rem 0}
+.information-panel details:last-child{border-bottom:0}
+.information-panel summary{color:var(--red)}
+.schedule-list dt{font-weight:750;color:var(--red);margin-top:.85rem}
+.schedule-list dd{margin:.2rem 0 .65rem}
+.care-photo{display:block;width:min(100%,430px);height:auto;border-radius:.9rem;margin:1.1rem auto}
+.booking-panel{border:1px solid #e5d5ce;border-radius:1rem;background:white;padding:1.25rem}
+.contact-number{font-weight:800;font-size:clamp(1.25rem,4vw,1.8rem);white-space:nowrap}
+footer{margin-top:2rem}
+@media(max-width:1050px){
+.desktop-nav{display:none}
+.header-menu{display:block}
+.header-inner{gap:.55rem}
+.site-header .header-phone{margin-left:auto}
+}
+@media(max-width:800px){
+.site-header .brand{font-size:1.55rem}
+.header-inner{padding:.45rem 0}
+.site-header .header-phone{padding:.4rem .65rem}
+.header-phone strong{font-size:.96rem}
+.hero{padding:1.25rem 0}
+.hero figure{margin:1.1rem auto 0}
+.hero .hero-contact{margin:.85rem 0}
+.strip{flex-direction:column;text-align:center;gap:.35rem;padding:.95rem}
+.strip strong{font-size:1.05rem}
+.strip .mascot{width:3.5rem}
+.accented{display:block}
+.accented .mascot{display:block;width:3.5rem;margin:.4rem auto 0}
+section{padding:1.65rem 0}
+article{margin:1.25rem auto 3rem}
+.mobile{z-index:15;position:fixed;bottom:0;left:0;right:0;width:100%;gap:.45rem;justify-content:center;background:white;box-shadow:0 -2px 12px #202f3212;padding:.45rem .65rem calc(.45rem + env(safe-area-inset-bottom))}
+.mobile .button{white-space:nowrap;font-size:.88rem;padding:.7rem .9rem}
+.mobile>a:not(.button){font-size:.88rem;white-space:nowrap;font-weight:700;padding:.6rem}
+footer{padding-bottom:6.5rem}
+.actions{gap:.65rem}
+}
+@media(max-width:360px){
+.header-inner{width:calc(100% - 1rem);gap:.25rem}
+.site-header .brand{font-size:1.35rem}
+.site-header .header-phone{padding:.4rem .45rem}
+.header-phone strong{font-size:.91rem}
+.price-card{padding:.9rem}
+}

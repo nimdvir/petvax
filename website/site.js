@@ -146,6 +146,20 @@ refreshArt();
 motion.addEventListener('change', refreshArt);
 navigator.connection?.addEventListener?.('change', refreshArt);
 document.addEventListener('visibilitychange', refreshArt);
+// Native disclosure remains usable without JS; close it after a navigation or Escape.
+const mobileMenu = document.querySelector('#mobile-menu');
+if (mobileMenu) {
+  mobileMenu.querySelectorAll('nav a').forEach(link => link.addEventListener('click', () => { mobileMenu.open = false; }));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && mobileMenu.open) {
+      mobileMenu.open = false;
+      mobileMenu.querySelector('summary').focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (mobileMenu.open && !mobileMenu.contains(event.target)) mobileMenu.open = false;
+  });
+}
 // Only approved sources travel to the request page. Never forward arbitrary URL parameters.
 const source = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
 const campaign = ['gbp','yelp','bing','chatgpt','google','instagram','referral'].includes(source) ? source : '';
