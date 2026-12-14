@@ -42,7 +42,7 @@ for i in range(1,len(art['pets'])+1):
         shutil.copyfile(art_dir/'pet-art'/name,out/'pet-art'/name)
 loader='<div id="loading" role="status" hidden><span></span></div>'
 motion='<button hidden id="motion" type="button">Pause animations</button>'
-portrait=f'<figure><img src="/assets/visit.svg" alt="Michael with two small dogs" width="560" height="315" id="visit" data-animation="{esc(art["main"])}"><figcaption>{motion}</figcaption></figure>'
+portrait=f'<figure><img src="/assets/visit.svg" alt="Michael Christian Anderson, LVT, VTS with two small dogs" width="560" height="315" id="visit" data-animation="{esc(art["main"])}"><figcaption>{motion}</figcaption></figure>'
 accent='<span class="mascot" aria-hidden="true"></span>'
 def divider(kind=''):
     return f'<div class="pet-divider" aria-hidden="true"><span class="mascot" data-kind="{kind}"></span></div>'
@@ -97,7 +97,7 @@ def home():
     <h1>{pages['/'][0]}</h1><p><strong>{price} per visit</strong> for your dog or cat, including:</p><ul><li>At-home veterinary visit</li><li>Pre-vaccination health exam to make sure your pet is healthy enough to receive the vaccine</li><li>One vaccine</li><li>Vaccination certificate emailed within 24 hours of vaccination</li></ul><p><strong>Each additional vaccine is {price}.</strong></p>{actions}<p class="fine">Texting preferred: <a href="sms:{phone}">(347) 644-0551</a>.</p></div>{portrait}</div>
     <div class="strip"><strong>{accent}Serving Hell’s Kitchen and surrounding neighborhoods in Manhattan, NYC</strong></div>
     <section id="services"><p class="eyebrow">Our services</p><h2 class="accented">Care in familiar surroundings{accent}</h2><div class="cards">{cards}</div></section>
-    {divider()}<section class="tint" id="about"><h2>How a visit with Michael works</h2>
+    {divider()}<section class="tint" id="about"><h2>How a visit with Michael Christian Anderson, LVT, VTS works</h2>
     <ol><li><strong>Text us:</strong> Arrange your at-home vaccination appointment and confirm the time.</li><li><strong>We come to you:</strong> We examine your pet and administer the appropriate vaccine if your pet is healthy enough.</li><li><strong>Receive your certificate:</strong> We email your vaccination certificate within 24 hours of vaccination.</li></ol>
     {link('/about/')} · {link('/service-area/hells-kitchen/')}</section>
     <section id="schedules"><h2 class="accented">Before you book{accent}</h2>{questions(5)}<p>{link('/faq/')}</p></section>
@@ -148,7 +148,7 @@ for path,(title,desc,_) in pages.items():
 <meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/visit.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/json" title="PetVax business information" href="/api/public/business-info.json"><link rel="icon" href="/assets/logo-small.jpeg"><link rel="stylesheet" href="/site.css"><link rel="modulepreload" href="/pet-art.js"><script type="module" src="/site.js"></script>
 <script type="application/ld+json">{schema(path,title)}</script>{gtm}</head><body>{tracking}<a class="skip" href="#main">Skip to content</a>
-<header><a class="brand" href="/">PetVax</a><nav aria-label="Main"><a href="/#services">Services</a><a href="/pricing/">Pricing</a><a href="/about/">Michael</a><a href="/service-area/">Area</a><a href="/faq/">FAQ</a></nav>{cta}</header>
+<header><a class="brand" href="/">PetVax</a><nav aria-label="Main"><a href="/#services">Services</a><a href="/pricing/">Pricing</a><a href="/about/">Michael Christian Anderson, LVT, VTS</a><a href="/service-area/">Area</a><a href="/faq/">FAQ</a></nav>{cta}</header>
 <main id="main">{body(path)}<details><summary>Pet owner guides and records</summary><ul>{guides}</ul></details></main>
 <footer><p><b>PetVax · {area}, NYC</b><br>For emergencies, contact an emergency animal hospital.</p>
 <nav aria-label="Footer"><a href="/contact/">Contact</a><a href="sms:{phone}">Text (347) 644-0551</a><a href="/privacy/">Privacy</a></nav></footer>{mobile}{loader}</body></html>""")

@@ -87,6 +87,8 @@ for mode in ('legacy','office','preview'):
         assert 'class="pet-divider"' in s and 'class="mascot"' in s
         assert 'type="module" src="/site.js"' in s and not any(url in s for url in art['pets'])
         assert s.count('id="motion"')==s.count('id="loading"')==1
+        assert 'Michael' not in s.replace('Michael Christian Anderson, LVT, VTS', ''), route
+        assert 'Michael Christian Anderson, LVT, VTS' in s, route
         doc=Check()
         doc.feed(s)
         assert doc.count==1 and doc.canonical=='https://www.petvax.org'+route and doc.graph[2]['url']==doc.canonical
