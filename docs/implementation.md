@@ -1,6 +1,53 @@
 # PetVax NYC release report
 
-**Live December 24, 2026 in New York** (December 25 UTC). [GitHub Pages run 51724782006](https://github.com/nimdvir/petvax/actions/runs/51724782006) passed for [2f95809](https://github.com/nimdvir/petvax/commit/2f9580925d8425c6ea104d6fb69d3ec110021c77). All 22 canonical pages and 76 other public files returned HTTP 200, matched the tested build byte for byte and had no conflicting X-Robots-Tag.
+## Current release • December 25, 2026
+
+**Implemented and independently verified.** The owner-approved public crawler policy at [9b0dcd5](https://github.com/nimdvir/petvax/commit/9b0dcd5f95960fff14adf54d290a74965beeb893) passed [Pages run 51726534022](https://github.com/nimdvir/petvax/actions/runs/51726534022). The release from `codex/petvax-final-discovery` was fast-forwarded into main. [Pages run 51728641583](https://github.com/nimdvir/petvax/actions/runs/51728641583) succeeded at [2b50ecc](https://github.com/nimdvir/petvax/commit/2b50ecce5dd1f0344ac89d7b5f9f2c80912fdf1b). No public code awaits deployment.
+
+- `caead73` updated `website/business.py`, `build.py`, `content.py`, `site.css` and `site.js`. The existing [partners page](https://www.petvax.org/partners/) now has five audience-specific messages and trackable links. The dog, cat, puppy, neighborhood, pricing and FAQ pages provide clearer answers and service links. Public JSON, llms.txt and service markup reflect the displayed identity and service descriptions.
+- `2b50ecc` updated `website/check.py`, `browser-check.cjs` and `.github/workflows/static.yml` and added `website/test_measurement.cjs`. The release job checks static output and measurement behavior without browser automation. These changes preserve the $75 visit, $75 additional vaccine, original FormSubmit flow, no mandatory ZIP and disabled referral flag.
+- This report and [growth operations](growth.md) contain the results, access steps, directory audit, approved-source link formats, reminder controls and query log. Earlier screenshots and benchmarks below describe the previous release.
+
+### Production verification
+
+Fresh GET requests used unique query values and no-cache headers. The CDN reported MISS and age zero for the first retrieval of each of the following resources. A separate byte comparison used the production build. The original local check had the alternate Office build selected. Rebuilding with `PETVAX_BOOKING=legacy` resolved that comparison discrepancy. No Office change was made.
+
+| Resource | HTTP | Result |
+|---|---|---|
+| [robots.txt](https://www.petvax.org/robots.txt) | 200 text/plain | Exact approved policy below |
+| [llms.txt](https://www.petvax.org/llms.txt) | 200 text/plain | UTF-8, 2,504 bytes, contact, scope, pricing, eligibility, authorization, records, display name and service links |
+| [Sitemap](https://www.petvax.org/sitemap.xml) | 200 application/xml | 22 unique HTTPS canonical pages |
+| [Business JSON](https://www.petvax.org/api/public/business-info.json) | 200 application/json | Valid JSON, matches the build |
+| IndexNow key | 200 text/plain | Exact public ownership marker |
+| Canonical HTML | 22 of 22 HTTP 200 | Build parity, server H1, matching canonical, no noindex or X-Robots-Tag conflict |
+| Versioned CSS and JS | 200 each | Exact production bytes |
+
+```text
+User-agent: *
+Disallow: /office/
+Allow: /
+
+Sitemap: https://www.petvax.org/sitemap.xml
+```
+
+Googlebot, bingbot, Applebot, Applebot-Extended, GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, Google-Extended, PerplexityBot and Perplexity-User each received identical live homepage HTML with HTTP 200. All 13 pass the policy checks on every sitemap route and are denied on `/office/`. These are user-agent simulations. Actual crawler IPs and firewall rules cannot be verified from this client. No conflicting CDN directives were observed. The Office host still disallows crawling. Access controls remain separate and unchanged.
+
+**Live network.** Median time to first byte and full HTML response were both 289 ms across 22 cache misses from one cloud location, versus 282 ms in the pre-release sample. Home took 308 ms in the later sample. No rendering or third-party execution was timed. These HTTP samples do not measure field Web Vitals.
+
+**Non-browser tests.** All three static builds passed 829 local references each. Three comparison tests passed. Node simulations passed for legacy and Office with synthetic inputs, including SMS and booking clicks, pricing and comparison visibility, multi-page attribution, opt-out, rejection of unknown campaign parameters, form start and Office rejection, duplicates and new success. GTM still identifies G-C8PXRSP80T and contains a confirmation rule. The public script provided no evidence of custom event mappings. FormSubmit receipt and GA4 delivery remain unverified. No real appointment requests, payments, texts or customer notifications were generated. Referral and review actions stay inactive.
+
+All 22 JSON-LD graphs passed local Schema.org term, domain and typed-child range checks, plus visible FAQ and pricing checks. The public [validator](https://validator.schema.org/) returned HTTP 429 on pricing. The previous Google Rich Results Test required sign-in. No current Google validator pass, zero-warning claim, new browser test, Lighthouse rerun or physical-device check is available. The owner requested non-browser checks only. Mobile menu, overflow, screen reader experience, copy buttons and browser console need a future authorized interactive check.
+
+### Discovery and remaining decisions
+
+- **IndexNow.** Nine materially changed pages submitted once after live verification, HTTP 200. These were home, pricing, dog, cat, puppy, Hell’s Kitchen, partners, FAQ and privacy. This acknowledges receipt only. Google does not use IndexNow.
+- **Requires authenticated access.** Google property ownership, sitemap read, selected canonicals, index coverage, AI inclusion, manual actions, Bing indexing and citations, analytics events and profile settings remain unconfirmed. Use the [owner checklist](growth.md#owner-checks-after-release). No DNS, listing, GA4 or GTM edits were made. Prioritize address privacy. No address was added to the site.
+- **Discovery sample.** Four of ten web queries returned the older homepage title. All seven direct AI products remained unmeasured. See [monthly audit](growth.md#monthly-review--15th-of-the-month). One active monthly task was confirmed for the 15th in New York. No duplicate was created.
+- **Requires owner or professional review.** Verify Anderson versus Andersen against professional documentation. The published form remains Michael Christian Anderson, LVT, VTS. No independent credential match, veterinary supervision or authorization is asserted. Confirm product availability, microchip and visit fees, hours, address suppression, category and review link. Do not enable credits, campaigns or renewals without the applicable approvals. See [clinical and legal checks](ny-review.md).
+
+## Previous release • December 24, 2026
+
+**Initial deployment in New York** (December 25 UTC). [GitHub Pages run 51724782006](https://github.com/nimdvir/petvax/actions/runs/51724782006) passed for [2f95809](https://github.com/nimdvir/petvax/commit/2f9580925d8425c6ea104d6fb69d3ec110021c77). All 22 canonical pages and 76 other public files returned HTTP 200, matched the tested build byte for byte and had no conflicting X-Robots-Tag.
 
 ## Baseline and implementation
 
@@ -26,7 +73,7 @@ Checked December 24 in New York. A PetVax visit is $75 for one eligible pet, inc
 
 Recheck all four before January 24, 2027 UTC. The chart expires after 31 days in both browser and build. A human must reverify prices to renew them. Monitor scheduled Actions, which GitHub can delay or suspend.
 
-## Measurements and checks
+## Historical mobile measurements and checks
 
 | Mobile homepage lab metric | Before | After |
 |---|---:|---:|
@@ -46,7 +93,7 @@ Medians of three Lighthouse 13.9.1 mobile runs per local production build, Chrom
 
 - Static checks passed 822 local references in each of legacy, Office and preview. Three chart tests passed. Playwright 1.66.1 passed in Chromium and WebKit with iPhone SE, iPhone 13, iPad Mini and desktop layouts, plus Pixel 7 on Chromium. Tests covered navigation, Escape, motion, exact SMS URI, consent, form validation and mocked success, failure and duplicate responses. No browser errors in the isolated tests. No texts or real submissions. Native SMS app handoff and physical devices remain untested.
 - At 320 px all 22 routes fit. axe-core 4.14.1 reported zero violations for WCAG 2.0–2.2 A/AA rule tags. Automated checks do not establish full conformance.
-- [Robots](https://www.petvax.org/robots.txt) allows search and retrieval. Googlebot, bingbot, Applebot, OAI-SearchBot, Claude-SearchBot, Claude-User and PerplexityBot user-agent checks all returned server HTML with an H1. Actual crawler networks were not tested. GPTBot, ClaudeBot and Google-Extended remain disallowed. Office's separate public robots policy disallows all. Previews block crawling and use noindex. All four confirmation URLs remain noindex and outside the sitemap.
+- [Robots](https://www.petvax.org/robots.txt) allows search and retrieval. Googlebot, bingbot, Applebot, OAI-SearchBot, Claude-SearchBot, Claude-User and PerplexityBot user-agent checks all returned server HTML with an H1. Actual crawler networks were not tested. The original opt-outs were superseded by the approved policy above. Office's separate public robots policy disallows all. Previews block crawling and use noindex. All four confirmation URLs remain noindex and outside the sitemap.
 - HTTP, apex and the GitHub Pages URL redirected to HTTPS www. Slashless pricing redirected correctly. `/index.html` returns the same content and declares `/` canonical. Draft and public-host Office paths returned 404. [llms.txt](https://www.petvax.org/llms.txt) and [public JSON](https://www.petvax.org/api/public/business-info.json) matched. IndexNow received 22 URLs and returned **202**, pending validation. No indexing or AI citation guarantee.
 - All 22 JSON-LD graphs parsed. Checks against the [Schema.org vocabulary](https://schema.org/version/latest/schemaorg-current-https.jsonld) passed for 13 types, property domains and typed child ranges. Tests compare visible FAQs and offer data. Hosted [Schema.org Validator](https://validator.schema.org/) returned 429. [Google Rich Results Test](https://search.google.com/test/rich-results) requested sign-in on the FAQ test. Rerun both with the homepage, FAQ, pricing and a service URL. No external validation pass or rich result is claimed.
 
@@ -64,6 +111,6 @@ Medians of three Lighthouse 13.9.1 mobile runs per local production build, Chrom
 
 ## Rollback
 
-Create a branch from current `main`. Revert the site and workflow while keeping the reports with `git revert --no-commit cb28d33 1765563 41f6853 29828a8`. Resolve any later conflicts without dropping unrelated work. Run `PETVAX_BOOKING=legacy python3 website/build.py`. Compare the output against the same build of `b8c018d` in a separate clean worktree using `diff -rq`. Review the diff, commit, then merge through main and monitor the Pages run. Confirm the original 20 routes, pricing, form action, robots and confirmation noindex. Review the separate monthly task if retiring the site. No Office rollback is needed.
+On a branch from current main, use `git revert --no-commit 2b50ecc caead73` to undo only the final implementation. Keep `9b0dcd5` and all unrelated changes. Run `python3 website/check.py` then `PETVAX_BOOKING=legacy python3 website/build.py`. Compare with a clean production build from `9b0dcd5`. Verify all 22 URLs, current crawler policy, pricing, disabled credits, form action and confirmation exclusions. Obtain approval before pushing, merging or deploying a rollback. Monitor Pages and verify live files again. No Office rollback is needed.
 
-**Rollback rehearsal.** The isolated revert reproduced the previous 20-route deployment byte for byte. Its old checker expects a decorative divider on the single-section service area page, which the original generator omits. With just that check scoped to pages with a divider during the rehearsal, all three old modes passed. The new release passes its unmodified checks. No production rollback was performed.
+**Historical rehearsal for the initial release only.** The isolated revert reproduced the previous 20-route deployment byte for byte. Its old checker expects a decorative divider on the single-section service area page, which the original generator omits. With just that check scoped to pages with a divider during the rehearsal, all three old modes passed. The new release passes its unmodified checks. No production rollback was performed.
