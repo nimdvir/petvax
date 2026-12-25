@@ -98,18 +98,18 @@ for mode in ('legacy','office','preview'):
     assert all('content="noindex"' in (out/f).read_text() and 'gtm.js' not in (out/f).read_text() for f in confirmations)
     assert {p for p in files if p.endswith('.html')} == confirmations | {r[1:]+('index.html' if r.endswith('/') else '') for r in routes}
     if mode=='preview':
-        assert 'Disallow: /' in (out/'robots.txt').read_text() and KEY+'.txt' not in files
+        assert (out/'robots.txt').read_text()=='User-agent: *\nDisallow: /\n' and KEY+'.txt' not in files
     else:
         assert (out/(KEY+'.txt')).read_text()==KEY
     if mode!='preview':
         from urllib.robotparser import RobotFileParser
         bots=RobotFileParser()
-        bots.parse((out/'robots.txt').read_text().splitlines())
-        for bot in ['Googlebot','Bingbot','Applebot','Claude-User','OAI-SearchBot','Claude-SearchBot','PerplexityBot']:
+        policy=(out/'robots.txt').read_text()
+        assert policy == f"User-agent: *\nDisallow: /office/\nAllow: /\n\nSitemap: {info['url']}sitemap.xml\n"
+        bots.parse(policy.splitlines())
+        for bot in ['Googlebot','Bingbot','Applebot','Claude-User','OAI-SearchBot','Claude-SearchBot','PerplexityBot','GPTBot','ClaudeBot','Google-Extended']:
             assert all(bots.can_fetch(bot,u) for u in urls + [info['url']+f for f in ('site.js','site.css','assets/visit.svg','api/public/business-info.json','llms.txt')]),bot
             assert not bots.can_fetch(bot,info['url']+'office/'),bot
-        for bot in ['GPTBot','ClaudeBot','Google-Extended']:
-            assert not bots.can_fetch(bot,info['url']),bot
     docs={}
     for route in routes:
         filename=route[1:]+('index.html' if route.endswith('/') else '')

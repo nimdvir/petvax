@@ -270,10 +270,10 @@ for file in root.glob('confirmation*.html'):
     # Preserve legacy URLs without implying that a click reached the practice.
     msg='If you sent a request, wait for PetVax to confirm your visit.' if file.name=='confirmation-booking.html' else 'Please contact PetVax to confirm your visit.'
     write(file.name,f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="referrer" content="strict-origin"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Next steps | PetVax</title><link rel="stylesheet" href="/site.css"><main><h1>Next steps</h1><p>{msg}</p><a href="/">Return home</a></main></html>')
-# Keep search discovery independent of model-training preferences.
-training = "".join(f"User-agent: {bot}\nDisallow: /\n\n" for bot in ("GPTBot", "ClaudeBot", "Google-Extended"))
+# Owner approved public search, retrieval and AI training/grounding access.
+# Keep previews and private Office routes restricted.
 public = f"User-agent: *\nDisallow: /office/\nAllow: /\n\nSitemap: {base}/sitemap.xml\n"
-write("robots.txt", "User-agent: *\nDisallow: /\n" if preview else training + public)
+write("robots.txt", "User-agent: *\nDisallow: /\n" if preview else public)
 if not preview:
     write(KEY + ".txt", KEY)
 write("api/public/business-info.json", json.dumps(b.public_info(), ensure_ascii=False, indent=2) + "\n")
