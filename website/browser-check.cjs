@@ -103,9 +103,10 @@ async function analytics(page, origin, compare) {
     await page.goto(origin + '/?utm_source=instagram&private=ignored');
     await page.locator('.header-phone').click();
     const booking = page.locator('main a[href*="/book.html"]').first();
-    assert.equal(await booking.evaluate(el => el.href), origin + '/book.html?utm_source=instagram');
-    await booking.click();
     const enabled = consent === 'yes' && gpc === 'no';
+    assert.equal(await booking.evaluate(el => el.href), origin + '/book.html' +
+      (enabled ? '?utm_source=instagram' : ''));
+    await booking.click();
     const expected = ['sms_click', 'booking_click', 'pricing_view'];
     assert.equal(await page.locator('#comparison').count(), Number(compare));
     if (compare) expected.push('competitor_comparison_view');

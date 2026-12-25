@@ -39,6 +39,8 @@ jobs:
           python3 website/test_comparison.py
           python3 website/check.py
           node --input-type=module --check < website/site.js
+          PETVAX_BOOKING=legacy python3 website/build.py
+          node website/test_measurement.cjs
           if [ "$GITHUB_EVENT_NAME" = schedule ]; then
             # Skip deployment unless a dated chart needs removal.
             if grep -q 'id="comparison"' _site/index.html; then exit 0; fi

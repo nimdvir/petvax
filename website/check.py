@@ -2,10 +2,10 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree import ElementTree
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 import base64,json,os,subprocess,sys
 from business import business
-from content import faq
+from content import faq, partner_messages
 from comparison import render
 from indexnow import KEY
 from html import escape
@@ -16,6 +16,7 @@ class Check(HTMLParser):
     def __init__(self):
         super().__init__()
         self.links=[]
+        self.outbound=[]
         self.ids=set()
         self.count=0
         self.description=""
@@ -34,6 +35,7 @@ class Check(HTMLParser):
         if tag=='title': self.title=True
         if tag=='link' and a.get('rel')=='canonical': self.canonical=a['href']
         if tag=='script' and a.get('type')=='application/ld+json':self.schema=True
+        if tag=='a' and a.get('href','').startswith('https://'): self.outbound.append(a['href'])
         for key in ('href','src'):
             if key in a and not urlsplit(a[key]).scheme:self.links.append(a[key])
     def handle_endtag(self,tag):
@@ -84,12 +86,13 @@ for mode in ('legacy','office','preview'):
             assert mime=='data:image/webp;base64' and base64.b64decode(data,validate=True)[8:12]==b'WEBP'
     info=json.loads((out/'api/public/business-info.json').read_text())
     assert info['offer']['price']==75 and info['requiresConfirmation'] and 'Hell’s Kitchen' in info['serviceArea']
-    assert set(info)=={'version','name','url','phone','verifiedOn','serviceArea','services','offer','requestUrl','requiresConfirmation','emergencyCare','documentation','profiles','preferredContact','eligibility','microchipping'}
+    assert set(info)=={'version','name','url','phone','verifiedOn','serviceArea','services','offer','requestUrl','requiresConfirmation','emergencyCare','documentation','profiles','professionalDisplayName','preferredContact','eligibility','microchipping'}
+    assert info['professionalDisplayName']==business.person
     assert info['name']=='PetVax NYC' and info['phone']=='+13476440551'
     assert info['documentation']==business.documentation and info['offer']['includes']==business.includes
     summary=(out/'llms.txt').read_text()
     assert summary.startswith('# PetVax NYC\n') and len(summary.encode()) < 10_000
-    for fact in (business.pricing,business.documentation,business.book,business.phone,business.area,business.verified):
+    for fact in (business.pricing,business.documentation,business.book,business.phone,business.area,business.verified,business.person,business.instagram):
         assert fact in summary, fact
     assert not any(name in summary for name in ('/referrals/', 'confirmation-', 'GPTBot'))
     assert not business.referral_enabled and '/referrals/' not in routes
@@ -107,7 +110,7 @@ for mode in ('legacy','office','preview'):
         policy=(out/'robots.txt').read_text()
         assert policy == f"User-agent: *\nDisallow: /office/\nAllow: /\n\nSitemap: {info['url']}sitemap.xml\n"
         bots.parse(policy.splitlines())
-        for bot in ['Googlebot','Bingbot','Applebot','Claude-User','OAI-SearchBot','Claude-SearchBot','PerplexityBot','GPTBot','ClaudeBot','Google-Extended']:
+        for bot in ['Googlebot','Bingbot','Applebot','Claude-User','OAI-SearchBot','Claude-SearchBot','PerplexityBot','GPTBot','ClaudeBot','Google-Extended','ChatGPT-User','Applebot-Extended','Perplexity-User']:
             assert all(bots.can_fetch(bot,u) for u in urls + [info['url']+f for f in ('site.js','site.css','assets/visit.svg','api/public/business-info.json','llms.txt')]),bot
             assert not bots.can_fetch(bot,info['url']+'office/'),bot
     docs={}
@@ -115,7 +118,7 @@ for mode in ('legacy','office','preview'):
         filename=route[1:]+('index.html' if route.endswith('/') else '')
         s=(out/filename).read_text()
         assert 'class="pet-divider"' in s and 'class="mascot"' in s
-        assert 'type="module" src="/site.js?v=20261224"' in s and not any(url in s for url in art['pets'])
+        assert 'type="module" src="/site.js?v=20261224b"' in s and not any(url in s for url in art['pets'])
         assert s.count('id="motion"')==s.count('id="loading"')==1
         assert 'Michael' not in s.replace('Michael Christian Anderson, LVT, VTS', ''), route
         assert 'Michael Christian Anderson, LVT, VTS' in s, route
@@ -133,6 +136,16 @@ for mode in ('legacy','office','preview'):
         assert [o['price'] for o in offers]==[75,75] and all(o['priceCurrency']=='USD' for o in offers)
         assert doc.description and doc.graph[2]['description']==doc.description
         assert not any(v in s for v in ('Dr. ', 'DVM', 'aggregateRating', 'streetAddress', 'openingHours', 'Good Neighbors, Happy Pets', '$10 credit', 'name="referral_code"', 'petvax.ai','health exam','@quote','@code','@area','@records')),route
+        assert doc.graph[3]['name']==business.person and 'Andersen' not in s
+        assert 'noai' not in s.lower() and 'nosnippet' not in s.lower()
+        if route=='/partners/':
+            targets=[urlsplit(href) for href in doc.outbound if 'utm_source=partnership' in href]
+            assert len(targets)==len(partner_messages)
+            for target,(audience,(_,path,_)) in zip(targets, partner_messages.items()):
+                assert target.scheme=='https' and target.netloc=='www.petvax.org'
+                assert target.path==path and path in routes
+                assert parse_qs(target.query)=={'utm_source':['partnership'],'utm_medium':['community'],
+                                                'utm_campaign':['local'],'utm_content':[audience]}
         if route in ('/', '/pricing/'):
             chart=render(75)
             assert ('id="comparison"' in s)==bool(chart) and chart in s
