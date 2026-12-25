@@ -1,5 +1,5 @@
-<form action="@action" method="post" id="request" data-mode="@mode">
-  <p>Serving <b>Hell’s Kitchen and surrounding neighborhoods in Manhattan, NYC</b>. Texting is preferred. Wait for a reply to confirm your date and total. Please leave out medical details, building codes and your full address.</p>
+<form action="@action" method="post" id="request" data-mode="@mode" data-quote="@quote" data-additional="@additional">
+  <p>Serving <b>@area</b>. Texting is preferred. Wait for a reply to confirm your date and total. Please leave out medical details, building codes and your full address.</p>
   <label>Your name<input name="name" required maxlength="90" autocomplete="name"></label>
   <div class="pair">
     <label>Contact by<select name="method"><option value="text">Text message (preferred)</option><option value="email">Email</option></select></label>
@@ -11,9 +11,11 @@
   <label>Preferred days or times (optional)<input name="timing" maxlength="100" placeholder="For example, Tuesday afternoon"></label>
   <label>What else should we know? (optional)<textarea name="message" rows="3" maxlength="500"></textarea></label>
   <label>How did you find us? (optional)<select name="source"><option value="">Select a source</option><option>Google</option><option>Maps</option><option>AI assistant</option><option>Yelp</option><option>Bing</option><option>Social</option><option>Referral</option><option>Other</option></select></label>
-  <input type="hidden" name="area" value="Hell’s Kitchen and surrounding neighborhoods">
+  @code
+  <input type="hidden" name="area" value="@area">
   <input name="_honey" tabindex="-1" autocomplete="off" hidden>
   <label class="check"><input name="consent" value="yes" required type="checkbox"> I agree to PetVax contacting me about this request.</label>
+  <p class="fine">@records</p>
   <p class="fine">@provider <a href="/privacy/">Privacy</a></p>
   <div id="result" role="alert" tabindex="-1"></div>
   <button class="button" type="submit" @lock>Request an appointment</button>

@@ -188,3 +188,35 @@ footer{padding-bottom:6.5rem}
 .header-phone strong{font-size:.91rem}
 .price-card{padding:.9rem}
 }
+
+/* Keep the price and both choices within reach at phone sizes. */
+.hero .fine{font-size:.94rem}
+.hero-contact{flex-direction:row;justify-content:space-evenly;flex-wrap:wrap;gap:.75rem}
+.hero-number{font-size:clamp(1.35rem,2.3vw,1.8rem)}
+.contact-label{display:block;font-weight:650;font-size:.95rem;margin-bottom:.25rem}
+.hero-contact .secondary-button{margin:0}
+.hero-contact :focus-visible{outline-color:white}
+#share-message,td,#breeds li{overflow-wrap:break-word}
+#share-message{word-break:break-word}
+#share{margin-bottom:1rem}
+#share-status{display:block}
+article figure{max-width:560px;margin-inline:auto}
+main summary{min-height:44px;display:list-item;padding-block:.5rem}
+main details{padding:.5rem 0}
+.header-menu[open] summary{color:var(--red)}
+.check input{flex-basis:1.5rem;height:1.5rem;margin:0}
+@media(max-width:480px){
+  .hero-contact{padding:.85rem .65rem;gap:.45rem}
+  .hero-contact .secondary-button{padding-inline:.85rem}
+  .hero h1{font-size:clamp(1.8rem,7.5vw,2.05rem)}
+  #breeds li{hyphens:auto}
+  .mobile .button{padding-inline:.75rem}
+}
+@media(max-width:360px){
+  .hero-contact{flex-direction:column}
+  .mobile{gap:.2rem;padding-inline:.3rem}
+  .mobile a.button,.mobile>a:not(.button){font-size:.82rem;padding-inline:.5rem}
+}
+@media(max-height:450px){.mobile{display:none}.header-menu nav{max-height:calc(100dvh - 5rem)}}
+.hero h1{text-wrap:balance}
+.price-card a{white-space:nowrap}

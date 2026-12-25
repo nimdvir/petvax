@@ -80,12 +80,6 @@ function loading(label, reason = 'request') {
     }, 4200);
   }, 300);
 }
-if (document.readyState !== 'complete') {
-  loading('Loading PetVax…', 'initial');
-  window.addEventListener('load', () => {
-    if (waiting === 'initial') finishLoading();
-  }, {once:true});
-}
 window.addEventListener('pageshow', event => {
   if (event.persisted) {
     paused = isPaused();
@@ -160,17 +154,40 @@ if (mobileMenu) {
     if (mobileMenu.open && !mobileMenu.contains(event.target)) mobileMenu.open = false;
   });
 }
-// Only approved sources travel to the request page. Never forward arbitrary URL parameters.
+// Forward only known campaign names, never input values or an arbitrary query string.
 const source = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
-const campaign = ['gbp','yelp','bing','chatgpt','google','instagram','referral'].includes(source) ? source : '';
+const campaign = window.petvaxSources?.includes(source) ? source : '';
 if (campaign) {
   for (const link of document.querySelectorAll('a[href="/book.html"]')) {
     link.search = '?utm_source=' + campaign;
   }
 }
+
+const chart = document.querySelector('#comparison');
+if (chart && Date.now() >= Date.parse(chart.dataset.expires)) chart.remove();
+
+const preference = document.querySelector('#analytics-choice');
+if (preference) {
+  preference.hidden = false;
+  const input = preference.querySelector('select');
+  input.value = window.petvaxAnalyticsConsent === true ? 'yes' :
+    window.petvaxAnalyticsConsent === false ? 'no' : 'default';
+  input.disabled = navigator.globalPrivacyControl === true;
+  input.onchange = () => {
+    try {
+      if (input.value === 'default') localStorage.removeItem('petvax.measure');
+      else localStorage.setItem('petvax.measure', input.value);
+      location.reload();
+    } catch {
+      input.value = 'default';
+      preference.querySelector('output').textContent = 'Browser storage is unavailable.';
+    }
+  };
+}
 function measure(event) {
-  if (window.petvaxAnalyticsConsent === true && navigator.globalPrivacyControl !== true) {
-    window.dataLayer?.push({event});
+  if (window.petvaxAnalyticsConsent === true && navigator.globalPrivacyControl !== true &&
+      document.body.dataset.mode !== 'preview') {
+    (window.dataLayer ||= []).push({event});
   }
 }
 document.addEventListener('click', event => {
@@ -178,8 +195,34 @@ document.addEventListener('click', event => {
   if (!link || event.defaultPrevented) return;
   if (link.protocol === 'tel:') measure('phone_click');
   else if (link.protocol === 'sms:') measure('sms_click');
-  else if (link.origin === location.origin && link.pathname === '/book.html') measure('appointment_request');
+  else if (link.hasAttribute('data-review')) measure('review_link_click');
+  else if (link.origin === location.origin && link.pathname === '/book.html') measure('booking_click');
 });
+if ('IntersectionObserver' in window) {
+  const views = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      measure(entry.target === chart ? 'competitor_comparison_view' : 'pricing_view');
+      views.unobserve(entry.target);
+    }
+  });
+  document.querySelectorAll('#pricing,main[data-pricing],#comparison').forEach(el => views.observe(el));
+}
+
+const share = document.querySelector('#share');
+if (share && navigator.clipboard) {
+  share.hidden = false;
+  share.onclick = async () => {
+    const status = document.querySelector('#share-status');
+    try {
+      await navigator.clipboard.writeText(document.querySelector('#share-message').textContent);
+      status.textContent = 'Message copied.';
+      if (location.pathname === '/referrals/') measure('referral_share');
+    } catch {
+      status.textContent = 'Select the message above and copy it manually.';
+    }
+  };
+}
 
 const search = document.querySelector('#find');
 if (search) {
@@ -196,23 +239,49 @@ if (search) {
 const form = document.querySelector('#request');
 if (form) {
   const f = form.elements;
+  form.addEventListener('input', () => measure('booking_form_start'), {once: true});
+  if (campaign && form.dataset.mode === 'legacy') {
+    const field = document.createElement('input');
+    field.type = 'hidden';
+    field.name = 'utm_source';
+    field.value = campaign;
+    form.append(field);
+  }
+  if (f.referral_code) {
+    const report = () => {
+      if (!f.referral_code.value || !f.referral_code.validity.valid) return;
+      measure('referral_code_entered');
+      f.referral_code.removeEventListener('change', report);
+    };
+    f.referral_code.addEventListener('change', report);
+  }
   const result = document.querySelector('#result');
   const button = form.querySelector('button');
   const updateContact = () => {
     const email = f.method.value === 'email';
     f.contact.type = email ? 'email' : 'tel';
     f.contact.autocomplete = f.contact.type;
+    f.contact.setCustomValidity('');
+    f.contact.oninput = () => {
+      const digits = f.contact.value.replace(/\D/g, '');
+      const invalid = !email && f.contact.value && (digits.length < 7 || digits.length > 15 || /[a-z]/i.test(f.contact.value));
+      f.contact.setCustomValidity(invalid ? 'Enter a phone number with 7 to 15 digits.' : '');
+    };
+    f.contact.oninput();
     document.querySelector('#channel').textContent = email ? 'Email address' : 'Phone number';
   };
   const updatePrice = () => {
     document.querySelector('#quote').textContent = f.service.value === 'vaccine' && f.species.value !== 'both'
-      ? form.dataset.price + ' per visit, including a pre-vaccination health exam and one vaccine for one pet. Each additional vaccine is ' + form.dataset.price + '. Certificate emailed within 24 hours of vaccination.'
-      : 'Each additional vaccine is ' + form.dataset.price + '. PetVax will confirm the total for multiple pets or other services before scheduling.';
+      ? form.dataset.quote
+      : 'PetVax will confirm the total for multiple pets or other services before scheduling. Each additional vaccine is $' + form.dataset.additional + '.';
   };
   f.method.onchange = updateContact;
   f.service.onchange = f.species.onchange = updatePrice;
   updateContact();
   updatePrice();
+  if (form.dataset.mode === 'preview') {
+    form.addEventListener('submit', event => event.preventDefault());
+  }
   if (form.dataset.mode === 'legacy') {
     form.addEventListener('submit', () => loading('Sending your request…'));
   }
@@ -236,7 +305,7 @@ if (form) {
           body:JSON.stringify(payload), signal:AbortSignal.timeout(15000)
         });
         const data = await response.json();
-        if (!response.ok || !data.ok) {
+        if (!response.ok || data.ok !== true) {
           result.textContent = response.status === 422 ? 'Check your name, contact details and consent.' :
             response.status === 429 ? 'Please wait before trying again or text us.' :
             'We could not save your request. Please try again or text us.';
@@ -245,7 +314,7 @@ if (form) {
           form.hidden = true;
           document.querySelector('#thanks').hidden = false;
           document.querySelector('#thanks').focus();
-          if (data.created) measure('request_submitted');
+          if (data.created === true) measure('booking_request_submitted');
           return;
         }
       } catch {

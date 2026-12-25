@@ -1,0 +1,20 @@
+/* Text is the chart data. The decorative bars share a zero baseline. */
+#comparison{display:flex;flex-wrap:wrap;align-items:center;gap:1.2rem 2.5rem}
+.comparison-intro{flex:1 1 21rem}
+.comparison-intro h2,.comparison-notes p{margin-top:0}
+.comparison-intro p:last-child{margin:0;font-weight:650}
+.fee-chart{flex:1.7 1 29rem;margin:0;background:white;border:1px solid #e5d5ce;border-radius:.85rem;padding:.25rem clamp(.85rem,3vw,1.6rem)}
+.fee-chart>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:.55rem;padding:1rem 0}
+.fee-chart>div+div{border-top:1px solid var(--rule)}
+.fee-chart dt,.fee{font-weight:750;line-height:1.25}
+.fee-chart a{color:inherit;display:inline-block;padding:.3rem 0}
+.fee-chart dd{margin:0}
+.fee{font-size:clamp(1.25rem,3vw,1.7rem);font-variant-numeric:tabular-nums}
+.fee-chart>div:first-child :is(dt,.fee){color:var(--red)}
+.fee-detail{grid-column:1/-1;font-size:.95rem}
+.fee-detail span{display:block;height:.8rem;margin:.45rem 0 .65rem;background:#667074;border-radius:0 1rem 1rem 0}
+.fee-chart>div:first-child span{background:var(--red)}
+.comparison-notes{width:100%}
+.comparison-notes details{padding:.7rem 0;border-top:1px solid var(--rule)}
+.comparison-notes summary{color:var(--red)}
+@media(forced-colors:active){.fee-detail span{border:1px solid CanvasText}}
