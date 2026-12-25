@@ -1,6 +1,6 @@
 # PetVax NYC
 
-[Production site](https://www.petvax.org/) · [Operations](docs/growth.md) · [Professional review](docs/ny-review.md)
+[Production site](https://www.petvax.org/) · [Release report](docs/implementation.md) · [Operations](docs/growth.md) · [Professional review](docs/ny-review.md)
 
 GitHub Pages deploys only `_site` via [the existing workflow](.github/workflows/static.yml) on `main`. Edit `website/`. Root HTML, sitemap, robots and llms files are historical inputs, not deployed pages. The generator still takes the tag snippet from root `index.html`, the confirmation URL names from root HTML, and copies the custom domain and selected assets. Office is a separate deployment.
 
