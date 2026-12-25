@@ -6,7 +6,9 @@ on:
   push:
     branches: ["main"]
 
-  # Allows you to run this workflow manually from the Actions tab
+  # Drop expired comparisons from static HTML even between releases.
+  schedule:
+    - cron: "17 0 * * *"
   workflow_dispatch:
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
@@ -22,8 +24,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      deploy: ${{ steps.public.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the public build and check for expired fees
+        id: public
+        run: |
+          python3 website/test_comparison.py
+          python3 website/check.py
+          node --input-type=module --check < website/site.js
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            # Skip deployment unless a dated chart needs removal.
+            if grep -q 'id="comparison"' _site/index.html; then exit 0; fi
+            curl --fail --silent --show-error --max-time 20 https://www.petvax.org/ -o "$RUNNER_TEMP/home.html"
+            if ! grep -q 'id="comparison"' "$RUNNER_TEMP/home.html"; then exit 0; fi
+          fi
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+
   deploy:
+    needs: check
+    if: needs.check.outputs.deploy == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
