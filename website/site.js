@@ -154,12 +154,32 @@ if (mobileMenu) {
     if (mobileMenu.open && !mobileMenu.contains(event.target)) mobileMenu.open = false;
   });
 }
-// Forward only known campaign names, never input values or an arbitrary query string.
-const source = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
-const campaign = window.petvaxSources?.includes(source) ? source : '';
+// Carry only fixed campaign labels, never free text or contact details.
+// A consented visitor can read other pages before entering the booking flow.
+function campaignLabels(query, labels, consent) {
+  const key = 'petvax.campaign';
+  let params = new URLSearchParams(query);
+  const approved = new URLSearchParams();
+  try {
+    if (consent !== true || params.has('utm_source')) sessionStorage.removeItem(key);
+    else params = new URLSearchParams(sessionStorage.getItem(key) || '');
+  } catch { /* Only use the current URL when storage is unavailable. */ }
+  if (consent === false) return approved;
+  for (const [name, values] of Object.entries(labels)) {
+    const value = params.get(name)?.toLowerCase();
+    if (values.includes(value) && params.getAll(name).length === 1) approved.set(name, value);
+  }
+  if (!approved.has('utm_source')) return new URLSearchParams();
+  if (consent === true) {
+    try { sessionStorage.setItem(key, approved.toString()); } catch {}
+  }
+  return approved;
+}
+const attribution = campaignLabels(location.search, window.petvaxLabels || {}, window.petvaxAnalyticsConsent);
+const campaign = attribution.get('utm_source');
 if (campaign) {
   for (const link of document.querySelectorAll('a[href="/book.html"]')) {
-    link.search = '?utm_source=' + campaign;
+    link.search = attribution.toString();
   }
 }
 
@@ -209,13 +229,14 @@ if ('IntersectionObserver' in window) {
   document.querySelectorAll('#pricing,main[data-pricing],#comparison').forEach(el => views.observe(el));
 }
 
-const share = document.querySelector('#share');
-if (share && navigator.clipboard) {
-  share.hidden = false;
-  share.onclick = async () => {
-    const status = document.querySelector('#share-status');
+for (const block of document.querySelectorAll('.share-copy')) {
+  if (!navigator.clipboard) continue;
+  const button = block.querySelector('button');
+  const status = block.querySelector('output');
+  button.hidden = false;
+  button.onclick = async () => {
     try {
-      await navigator.clipboard.writeText(document.querySelector('#share-message').textContent);
+      await navigator.clipboard.writeText(block.querySelector('p').textContent);
       status.textContent = 'Message copied.';
       if (location.pathname === '/referrals/') measure('referral_share');
     } catch {
@@ -240,12 +261,14 @@ const form = document.querySelector('#request');
 if (form) {
   const f = form.elements;
   form.addEventListener('input', () => measure('booking_form_start'), {once: true});
-  if (campaign && form.dataset.mode === 'legacy') {
-    const field = document.createElement('input');
-    field.type = 'hidden';
-    field.name = 'utm_source';
-    field.value = campaign;
-    form.append(field);
+  if (form.dataset.mode === 'legacy') {
+    for (const [name, value] of attribution) {
+      const field = document.createElement('input');
+      field.type = 'hidden';
+      field.name = name;
+      field.value = value;
+      form.append(field);
+    }
   }
   if (f.referral_code) {
     const report = () => {

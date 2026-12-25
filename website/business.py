@@ -45,7 +45,8 @@ class Business:
                       "additionalVaccinePrice": self.additional},
             "microchipping": self.chip, "eligibility": self.eligibility,
             "documentation": self.documentation, "preferredContact": "sms",
-            "profiles": [self.instagram], "requestUrl": self.book,
+            "profiles": [self.instagram], "professionalDisplayName": self.person,
+            "requestUrl": self.book,
             "requiresConfirmation": True, "emergencyCare": False,
         }
 
@@ -53,6 +54,8 @@ class Business:
         return f"""# {self.name}
 
 At-home dog and cat vaccinations and microchipping in {self.area}.
+
+[About {self.person}]({self.base}/about/) · [Official Instagram]({self.instagram})
 
 {self.pricing} {self.chip}
 {self.eligibility} {self.documentation}
@@ -64,7 +67,7 @@ Service, pricing and contact details checked {self.verified}.
 ## Public pages
 
 """ + "".join(f"- [{title}]({self.base}{path})\n" for path, (title, _, _) in pages.items()
-              if path not in ("/book.html", "/privacy/"))
+              if path not in ("/book.html", "/privacy/", "/about/"))
 
 
 business = Business()
@@ -102,7 +105,7 @@ def schema(path, title, description, questions):
             for i, (label, item) in enumerate([("Home", b.base + "/"), (title, url)], 1)]})
     if path in ("/services/dog-vaccinations/", "/services/cat-vaccinations/", "/services/microchipping/"):
         page["mainEntity"] = {"@type": "Service", "name": title, "url": url,
-                              "provider": org, "areaServed": b.area, "description": b.eligibility}
+                              "provider": org, "areaServed": b.area, "description": description}
     if path == "/about/":
         page["mainEntity"] = person
     if path == "/faq/":

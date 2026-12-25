@@ -2,16 +2,17 @@ from business import business as b
 
 # Each page has a title, a concise description and practical next steps.
 pages = {
-'/services/dog-vaccinations/': ('Dog vaccinations at home',
-    f'Plan a dog vaccination visit in {b.area}. Have your dog’s last vaccine record and any daycare deadline handy.',
+'/services/dog-vaccinations/': ('At-home dog vaccinations in Hell’s Kitchen',
+    f'A ${b.visit} dog vaccination visit in Hell’s Kitchen, Manhattan includes the house call, a pre-vaccination assessment and one vaccine for an eligible dog.',
     [('Before the visit', 'Look for your dog’s name, the dates of previous shots and any next-due dates on the last record. If a date is missing, leave it unknown.'),
-     ('In your apartment', 'Choose a quiet spot away from the entryway. Tell us before the visit if your dog finds visitors difficult or if there was a reaction to a previous shot.'),
+     ('Can an anxious dog be vaccinated at home?', 'A home visit can avoid a crowded waiting room. If your dog reacts to visitors, ask for a text instead of the buzzer and describe what helps. Confirm whether a home visit is suitable before booking.'),
+     ('What if my dog had a reaction before?', 'Tell the veterinarian before scheduling. Ask how to share records privately so the previous reaction can be reviewed.'),
      ('How do I read DHPP or DHPPi on a record?', 'Keep the exact product name, letters and date together. Ask your veterinarian which components are documented and whether leptospirosis appears separately.'),
      ('Does daycare require Bordetella?', 'Ask for the written policy, including how early the dose is required. A combination vaccine entry alone may not answer the facility’s question.'),
      ('Other vaccine records', 'Bring any Lyme disease or canine influenza entries and ask your veterinarian which apply to your dog’s activities. Confirm specific product availability in advance.'),
      ]),
-'/services/cat-vaccinations/': ('Cat vaccinations at home',
-    'Arrange an in-home visit for an indoor or outdoor cat without a trip across Manhattan.',
+'/services/cat-vaccinations/': ('At-home cat vaccinations in Manhattan',
+    f'Indoor and outdoor cats in Hell’s Kitchen can be seen at home when eligible. A ${b.visit} visit includes a pre-vaccination assessment and one vaccine for one cat.',
     [('Set up a quiet room', 'Before the doorbell rings, settle your cat in a familiar room with the door closed. Let us know where they usually hide and what helps them relax.'),
      ('Indoor cats', 'Tell the clinician about any outdoor time, boarding plans and contact with other cats. Bring any available rabies and combination vaccine records.'),
      ('Where do I find FVRCP?', 'Look under combination vaccines for FVRCP or an entry listing feline viral rhinotracheitis, calicivirus and panleukopenia. Bring the exact record, including any separate FeLV entry. Ask your veterinarian about gaps.'),
@@ -39,8 +40,8 @@ pages = {
 '/service-area/': ('Where PetVax travels',
     f'PetVax serves {b.area}. We come to your home. There is no walk-in clinic.',
     [('Near Midtown West?', 'Text the nearest cross streets to check coverage. Routes depend on your location and availability. Keep apartment numbers and building codes private.'), ('Scheduling your house call', 'Text us to arrange your visit and confirm availability in your neighborhood. You can share your full address privately after scheduling.')]),
-'/service-area/hells-kitchen/': ('Preparing for a Hell’s Kitchen house call',
-    'Plan for building access, a calm arrival and a comfortable place for your dog or cat during a home visit.',
+'/service-area/hells-kitchen/': ('Pet vaccination house calls in Hell’s Kitchen',
+    f'PetVax NYC visits dogs and cats at home in Hell’s Kitchen. Text {b.display_phone} to check availability and plan a quiet arrival at your building.',
     [('At the front desk', 'After the appointment is confirmed, tell the concierge you are expecting a visitor. Check whether your building requires advance registration.'),
      ('At the door', 'If the buzzer startles your pet, ask for a text on arrival. Settle other pets in a separate room before opening the door.'),
      ('Walk-up or elevator?', 'Mention access restrictions when arranging a time. Share apartment and entry instructions privately after scheduling.')]),
@@ -54,7 +55,7 @@ pages = {
      ('How a request travels', 'The booking form identifies the provider that receives your request. PetVax uses it to respond and plan a visit. Calls and texts use your phone provider.'),
      ('Questions or corrections', 'Contact PetVax to ask about access, correction, retention or deletion. Some records may need to be retained. We may need to confirm your identity first.')]),
 '/guides/puppy-vaccinations/': ('Puppy vaccinations at home in Hell’s Kitchen',
-    'Bring the breeder, shelter or rescue record so the clinician can review previous doses before planning the next visit.',
+    f'Request a puppy vaccination visit at home in Hell’s Kitchen. Bring the shelter or breeder record to review previous doses. A ${b.visit} visit includes one eligible vaccine.',
     [('Make a short timeline', 'Separate dated vaccine records from a list of suggested future appointments. Mark any estimated birthday as approximate.'),
      ('Plans for the next few weeks', 'Write down puppy classes, walking routines and boarding dates. Ask the clinician which activities can start when.')]),
 '/guides/kitten-vaccinations/': ('Preparing for kitten vaccinations',
@@ -75,7 +76,7 @@ faq=[
 ('Do you cover all of Manhattan?', f'No. We serve {b.area}. Text us to confirm your location.'),
 ('Is my appointment confirmed when I submit?', 'No. PetVax will contact you to agree on a time.'),
 ('Can I book for more than one pet?', 'Yes, you can request a visit for several pets. Tell us how many pets need care so we can confirm availability and cost.'),
-('Can you visit a nervous pet?', 'A quiet home visit may help. Tell us ahead of time what makes visits easier and whether a quiet arrival helps.'),
+('Can you visit a nervous pet?', 'Yes, if the visit is suitable for your pet. Tell us how your pet reacts to visitors and whether a text instead of a doorbell would help.'),
 ('What if I have no records?', 'Ask the previous practice or rescue for a copy. Tell us what is missing before the visit.'),
 
 ('Can you help with boarding paperwork?', 'Send the facility’s requirements and deadline through an agreed private channel. We will confirm what is possible.'),
@@ -87,7 +88,7 @@ faq=[
 ('How do I schedule a house call?', f'Text {b.display_phone} or use our online request form. Wait for PetVax to confirm your date and total.'),
 ('Are tags included?', 'Check with PetVax about tags and the specific documentation you need before confirming.'),
 ('How do I register a microchip?', 'Ask which registry applies to your chip and confirm who will submit the registration.'),
-('Will I get a reminder?', 'Keep your own due dates and ask whether a reminder is available for your visit.'),
+('How do I plan my pet’s next visit?', 'Check the veterinarian’s confirmed due date on the record and set a reminder. If the date is missing or two records disagree, ask the issuing practice to clarify before booking.'),
 ('Can I reschedule?', 'Contact PetVax as soon as plans change. Ask about the cancellation terms before confirming.'),
 ('Do you have a clinic?', 'PetVax travels to your home. There is no walk-in service.'),
 ('Can you handle emergencies?', 'No. For urgent care, call an emergency veterinary hospital now. Do not wait for a form response.')]
@@ -99,12 +100,25 @@ pages['/guides/adult-boosters/'] = (
      ('What has changed since the last visit?', 'Note new boarding, grooming, travel or outdoor plans. Ask which requirements apply, whether the facility accepts emailed records and how much time to allow.'),
      ('Can several pets be seen together?', 'Request a visit for the whole household. Keep records separate and check each pet’s eligibility, timing and total cost before confirming.')])
 pages['/partners/'] = (
-    'Neighborhood resources for Manhattan pet owners',
-    'Share at-home vaccination and microchipping information with pet owners in Hell’s Kitchen. Residents can check availability directly with PetVax NYC.',
-    [('For building managers and newsletters', 'Include our booking link in your resident guide. Residents can ask about a quiet arrival and arrange visitor access privately after confirmation.'),
-     ('For walkers, groomers, rescues and sitters', 'Share a link with the owner so they can ask questions directly. Please keep names, addresses, records and access instructions out of introductions.'),
-     ('For boarding and daycare teams', 'Give clients your written vaccine list, documentation format and deadlines before they book. Only your facility can confirm acceptance.'),
-     ('Interested in sharing a resource?', 'Text us about your audience or an editorial question. Please ask before using photos or presenting your organization as a PetVax partner.')])
+    'Pet vaccination resources for Hell’s Kitchen neighbors',
+    'Share a local house-call option with a resident, client or new adopter. Choose a message below and let the pet owner contact PetVax NYC directly.',
+    [('What can I share?', 'Copy a short message for a resident guide, client email or community newsletter. Please ask before using photos or describing a formal partnership.'),
+     ('How do we protect client privacy?', 'Let each owner arrange their visit privately. Leave names, apartment numbers, building codes and health records out of introductions.'),
+     ('Have a community question?', 'Text PetVax about your audience or publication. For boarding and daycare, give owners your requirements and deadlines in writing.')])
+
+# Public audience labels only. Never generate a personal tracking code.
+partner_messages = {
+    'residents': ('Buildings and property managers', '/service-area/hells-kitchen/',
+                  'Prefer a quiet arrival? Ask for a text instead of the buzzer and arrange access with your front desk.'),
+    'petcare': ('Walkers, sitters, groomers and pet shops', '/pricing/',
+                'Does a busy waiting room make your pet nervous? Ask whether a home visit is a good fit.'),
+    'daycare': ('Daycare and boarding teams', '/guides/boarding-daycare-vaccines-nyc/',
+                'Before check-in, ask your facility for its vaccine list, waiting periods and paperwork requirements.'),
+    'adoption': ('Rescues and community groups', '/vaccination-certificates/',
+                 'Bringing home a new pet? Keep the adoption records and ask your veterinarian what is due next.'),
+    'newsletter': ('Neighborhood newsletters', '/',
+                   'Have a dog or cat in Hell’s Kitchen? You can request a vaccination visit without a trip across town.'),
+}
 
 # The incentive, its page, FAQ, share text and intake field are built together or omitted.
 if b.referral_enabled:

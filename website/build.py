@@ -2,7 +2,7 @@
 from pathlib import Path
 import os, json, shutil, re
 from html import escape as esc
-from content import pages, faq
+from content import pages, faq, partner_messages
 from business import business as b, schema
 from indexnow import KEY
 import comparison
@@ -36,8 +36,14 @@ index=(root/'index.html').read_text()
 gtm='' if preview else re.search('<!-- Google Tag Manager -->.*?<!-- End Google Tag Manager -->',index,re.S)[0]
 # GTM's current container can inspect form fields. Keep it outside intake and
 # confirmation pages, and never bootstrap it on unrecognized URL parameters.
-privacy = """<script>
-window.petvaxSources = ['gbp','yelp','bing','chatgpt','google','instagram','referral','apple','nextdoor','partnership','groupon'];
+campaigns = {
+    'utm_source': ['gbp','yelp','bing','chatgpt','google','instagram','facebook','pawprice',
+                   'referral','apple','nextdoor','partnership','groupon'],
+    'utm_medium': ['organic','social','referral','community','local'],
+    'utm_campaign': ['local'],
+    'utm_content': list(partner_messages),
+}
+privacy = '<script>window.petvaxLabels = ' + json.dumps(campaigns) + """;
 try {
   const preference = localStorage.getItem('petvax.measure');
   if (preference === 'yes' || preference === 'no') window.petvaxAnalyticsConsent = preference === 'yes';
@@ -47,14 +53,8 @@ if (navigator.globalPrivacyControl === true) window.petvaxAnalyticsConsent = fal
 guard = """if (window.petvaxAnalyticsConsent !== false &&
   !document.referrer.includes('?') &&
   /^(#(main|services|pricing|schedules|about|contact-form))?$/.test(location.hash) &&
-  [...new URLSearchParams(location.search)].every(([key, value]) => {
-    const params = new Map([
-      ['utm_source', window.petvaxSources],
-      ['utm_medium', ['organic','social','referral','community','local']],
-      ['utm_campaign', ['local']]
-    ]);
-    return params.get(key)?.includes(value);
-  })) """
+  [...new URLSearchParams(location.search)].every(([key, value]) =>
+    Object.hasOwn(window.petvaxLabels, key) && window.petvaxLabels[key].includes(value))) """
 gtm = gtm.replace('<script>', '<script>' + guard)
 art=json.loads((art_dir/'animations.json').read_text())
 shutil.copyfile(art_dir/'visit.svg',out/'assets/visit.svg')
@@ -144,11 +144,23 @@ def schedule_details():
 
 
 def sharing(channel):
-    url = f"{base}/?utm_source={channel}&utm_medium=community&utm_campaign=local"
-    message = f"{b.name} offers at-home dog and cat vaccinations in {area}. {b.pricing} Text {b.display_phone} to request a visit. {url}"
-    return f"""<div class="information-panel"><h2>Share with a neighbor</h2>
-    <p id="share-message">{esc(message)}</p><button class="secondary-button" type="button" id="share" hidden>Copy message</button>
-    <output id="share-status" aria-live="polite"></output></div>"""
+    def message(path, intro, audience=''):
+        url = f"{base}{path}?utm_source={channel}&utm_medium=community&utm_campaign=local"
+        if audience:
+            url += f"&utm_content={audience}"
+        copy = (f"{intro} {b.name} offers at-home dog and cat vaccinations in Hell’s Kitchen. "
+                f"{b.pricing} Text {b.display_phone} to check eligibility and confirm a visit.")
+        return f"""<div class="share-copy"><p>{esc(copy)} <a href="{esc(url)}">{esc(url)}</a></p>
+        <button type="button" class="secondary-button" hidden>Copy message</button>
+        <output aria-live="polite"></output></div>"""
+
+    if channel == 'referral':
+        return '<div class="information-panel"><h2>Share with a neighbor</h2>' + message('/', 'Looking for a home visit?') + '</div>'
+    items = ''.join(
+        f'<details><summary>{esc(label)}</summary>{message(path, intro, audience)}</details>'
+        for audience, (label, path, intro) in partner_messages.items()
+    )
+    return f'<div class="information-panel"><h2>Messages to share</h2>{items}</div>'
 
 
 def referrals():
@@ -201,6 +213,9 @@ related = {
     '/services/rabies-vaccination/': ['/vaccination-certificates/'],
     '/vaccination-certificates/': ['/services/rabies-vaccination/', '/guides/boarding-daycare-vaccines-nyc/'],
     '/service-area/': ['/service-area/hells-kitchen/', '/partners/'],
+    '/service-area/hells-kitchen/': ['/services/dog-vaccinations/', '/services/cat-vaccinations/', '/guides/puppy-vaccinations/'],
+    '/pricing/': ['/services/microchipping/', '/service-area/'],
+    '/faq/': ['/vaccination-certificates/', '/guides/adult-boosters/'],
     '/guides/puppy-vaccinations/': ['/services/dog-vaccinations/'],
     '/guides/kitten-vaccinations/': ['/services/cat-vaccinations/'],
 }
@@ -229,7 +244,7 @@ def body(path):
     if path in related:
         x+='<p>'+' · '.join(link(p) for p in related[path])+'</p>'
     if path=='/privacy/':
-        x+='''<h2>Measurement choices</h2><p>Google Tag Manager loads analytics and advertising tools on public pages. Booking form fields are kept separate. Global Privacy Control disables these tags. You can save your preference on this browser.</p>
+        x+='''<h2>Measurement choices</h2><p>Google Tag Manager loads analytics and advertising tools on public pages. Booking form fields are kept separate. Global Privacy Control disables these tags. With additional measurement enabled, this tab remembers approved campaign labels until you close it. Contact details and pet records are excluded. You can change your preference here.</p>
         <div id="analytics-choice" hidden><label>Measurement on this browser<select>
         <option value="default">Standard Google tags</option>
         <option value="yes">Google tags and additional interaction events</option>
@@ -260,7 +275,7 @@ for path,(title,desc,_) in pages.items():
 <title>{esc(meta_title)}</title>{robots}<meta name="description" content="{esc(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:title" content="{esc(meta_title)}"><meta property="og:type" content="website"><meta property="og:url" content="{url}">
 <meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/visit.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="alternate" type="application/json" title="PetVax business information" href="/api/public/business-info.json"><link rel="icon" href="/assets/logo-small.jpeg"><link rel="stylesheet" href="/site.css?v=20261224"><link rel="modulepreload" href="/pet-art.js"><script type="module" src="/site.js?v=20261224"></script>
+<link rel="alternate" type="application/json" title="PetVax business information" href="/api/public/business-info.json"><link rel="icon" href="/assets/logo-small.jpeg"><link rel="stylesheet" href="/site.css?v=20261224b"><link rel="modulepreload" href="/pet-art.js"><script type="module" src="/site.js?v=20261224b"></script>
 <script type="application/ld+json">{schema(path,title,desc,faq)}</script>{tags}</head><body data-mode="{mode}"><a class="skip" href="#main">Skip to content</a>
 {site_header}
 <main id="main"{" data-pricing" if path=="/pricing/" else ""}>{body(path)}<details><summary>Pet owner guides and records</summary><ul>{guides}</ul></details></main>
@@ -282,7 +297,8 @@ write("llms.txt", b.summary(pages))
 modified = dict.fromkeys(("/", "/book.html", "/pricing/", "/faq/", "/about/", "/privacy/",
                           "/services/dog-vaccinations/", "/services/cat-vaccinations/",
                           "/services/rabies-vaccination/", "/service-area/", "/partners/",
-                          "/vaccination-certificates/", "/guides/adult-boosters/"), "2026-12-24")
+                          "/vaccination-certificates/", "/guides/adult-boosters/",
+                          "/service-area/hells-kitchen/", "/guides/puppy-vaccinations/"), "2026-12-24")
 entries = ""
 for path in pages:
     stamp = f"<lastmod>{modified[path]}</lastmod>" if path in modified else ""

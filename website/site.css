@@ -196,10 +196,10 @@ footer{padding-bottom:6.5rem}
 .contact-label{display:block;font-weight:650;font-size:.95rem;margin-bottom:.25rem}
 .hero-contact .secondary-button{margin:0}
 .hero-contact :focus-visible{outline-color:white}
-#share-message,td,#breeds li{overflow-wrap:break-word}
-#share-message{word-break:break-word}
-#share{margin-bottom:1rem}
-#share-status{display:block}
+td,#breeds li{overflow-wrap:break-word}
+.share-copy a{word-break:break-word;overflow-wrap:break-word}
+.share-copy button{margin-bottom:1rem}
+.share-copy output{display:block}
 article figure{max-width:560px;margin-inline:auto}
 main summary{min-height:44px;display:list-item;padding-block:.5rem}
 main details{padding:.5rem 0}
