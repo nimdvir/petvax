@@ -3,6 +3,8 @@ from pathlib import Path
 import os, json, shutil, re
 from html import escape as esc
 from content import pages, faq
+from business import business as b, schema
+from indexnow import KEY
 
 here=Path(__file__).resolve().parent
 root=here.parent
@@ -17,9 +19,7 @@ out.mkdir()
 mode=os.environ.get('PETVAX_BOOKING','preview')
 assert mode in ('preview','office','legacy')
 preview=mode=='preview'
-base='https://www.petvax.org'
-facts=dict(name='PetVax',area='Hell’s Kitchen and surrounding neighborhoods',phone='+13476440551',price=75,url=base)
-area,phone,price=facts['area'],facts['phone'],f"${facts['price']}"
+base, area, phone, price = b.base, b.area, b.phone, f"${b.visit}"
 def write(path,content):
     file=out/path.lstrip('/')
     file.parent.mkdir(parents=True,exist_ok=True)
@@ -42,20 +42,20 @@ for i in range(1,len(art['pets'])+1):
         shutil.copyfile(art_dir/'pet-art'/name,out/'pet-art'/name)
 loader='<div id="loading" role="status" hidden><span></span></div>'
 motion='<button hidden id="motion" type="button">Pause animations</button>'
-portrait=f'<figure><img src="/assets/visit.svg" alt="Michael Christian Anderson, LVT, VTS with two small dogs" width="560" height="315" id="visit" data-animation="{esc(art["main"])}"><figcaption><a class="portrait-name" href="/about/">Michael Christian Anderson, LVT, VTS</a>{motion}</figcaption></figure>'
+portrait=f'<figure><img src="/assets/visit.svg" alt="{b.person} with two small dogs" width="560" height="315" id="visit" data-animation="{esc(art["main"])}"><figcaption><a class="portrait-name" href="/about/">{b.person}</a>{motion}</figcaption></figure>'
 accent='<span class="mascot" aria-hidden="true"></span>'
 def divider(kind=''):
     return f'<div class="pet-divider" aria-hidden="true"><span class="mascot" data-kind="{kind}"></span></div>'
 cta=f'<a href="sms:{phone}" class="button">Text Us to Book</a>'
-actions=f'<div class="actions">{cta}<a class="secondary-button" href="/book.html">Book online</a></div>'
+actions=f'<div class="actions">{cta}<a class="secondary-button" href="/book.html">Book Online</a></div>'
 nav_links='<a href="/about/">About</a><a href="/#services">Services</a><a href="/pricing/">Pricing</a><a href="/#schedules">Schedules</a><a href="/faq/">FAQ</a><a href="/contact/">Contact</a>'
-text_number=f'<a class="header-phone" href="sms:{phone}" aria-label="Text PetVax at (347) 644-0551"><span>Text us</span><strong>(347) 644-0551</strong></a>'
+text_number=f'<a class="header-phone" href="sms:{phone}"><span>Text us</span><strong>{b.display_phone}</strong></a>'
 site_header=f"""<header class="site-header" id="navbar"><div class="header-inner">
 <a class="brand" href="/" aria-label="PetVax home">PetVax</a>
 <nav class="desktop-nav" aria-label="Main">{nav_links}</nav>
 {text_number}
 <details class="header-menu" id="mobile-menu"><summary aria-label="Menu"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></summary>
-<nav aria-label="Mobile navigation">{nav_links}<a href="/book.html" class="button">Book online</a></nav></details>
+<nav aria-label="Mobile navigation">{nav_links}<a href="/book.html" class="button">Book Online</a></nav></details>
 </div></header>"""
 pages['/guides/leptospirosis-nyc/']=('Leptospirosis vaccination in NYC',
     'Bring your dog’s vaccine record and ask your veterinarian whether leptospirosis is listed and when to review it.',
@@ -63,7 +63,7 @@ pages['/guides/leptospirosis-nyc/']=('Leptospirosis vaccination in NYC',
     ('Questions for a city walk','Tell the clinician about parks, puddles and other places your dog explores. Ask your veterinarian how your dog’s history affects the next visit.')])
 pages['/faq/']=('Questions about house calls','Check service limits, visit preparation, paperwork and scheduling before you request an appointment.',[])
 pages['/book.html']=('Request an appointment',f'{price} per visit includes the house call, a pre-vaccination health exam and one vaccine for one pet. Each additional vaccine is {price}. Your vaccination certificate is emailed within 24 hours of vaccination.',[])
-pages['/']=('At-home pet vaccinations in Hell’s Kitchen',f'At-home dog and cat vaccinations in {area}, Manhattan. {price} per visit includes a pre-vaccination health exam and one vaccine. Additional vaccines {price} each. Certificate emailed within 24 hours.',[])
+pages['/']=('At-home pet vaccinations in Hell’s Kitchen',f'At-home dog and cat vaccinations in {area}. {price} per visit includes a pre-vaccination health exam and one vaccine. Additional vaccines {price} each. Certificate emailed within 24 hours.',[])
 for species in ('dog','cat'):
     pages[f'/guides/{species}-breeds/']=(f'{species.title()} breeds and home visits',f'Find a breed or coat type and prepare for a {species} vaccination visit in a Manhattan apartment.',[])
 
@@ -119,17 +119,17 @@ def home():
     return f"""<div class="hero"><div><span class="eyebrow">House calls · Manhattan, NYC</span>
     <h1>{pages['/'][0]}</h1>
     <p class="hero-intro">Convenient, compassionate care for dogs and cats in the comfort of your home.</p>
-    <div class="hero-contact"><span class="contact-label">Fastest response: text us!</span><a href="sms:{phone}" class="hero-number">(347) 644-0551</a><span>Tap to send a text message.</span><a href="/book.html" class="secondary-button">Book appointment online</a></div>
+    <div class="hero-contact"><span class="contact-label">Fastest response: text us!</span><a href="sms:{phone}" class="hero-number">{b.display_phone}</a><span>Tap to send a text message.</span><a href="/book.html" class="secondary-button">Book appointment online</a></div>
     <div class="price-card"><p class="price-lead"><strong>{price}</strong> <span>per visit</span></p><ul><li>At-home veterinary visit</li><li>Pre-vaccination health exam to make sure your pet is healthy enough to receive the vaccine</li><li>One vaccine</li><li>Vaccination certificate emailed within 24 hours of vaccination</li></ul><p><strong>Each additional vaccine is {price}.</strong></p></div></div>{portrait}</div>
     <div class="strip"><strong>Serving Hell’s Kitchen and surrounding neighborhoods in Manhattan, NYC</strong>{accent}</div>
     <section id="services"><p class="eyebrow">Our services</p><h2 class="accented">Vaccinations and microchipping{accent}</h2><div class="cards">{cards}</div>{vaccine_details()}</section>
-    {divider()}<section class="tint" id="about"><h2>How a home visit works</h2><p>Meet <a href="/about/"><strong>Michael Christian Anderson, LVT, VTS</strong></a>. PetVax brings vaccination services to your doorstep, so your pet can stay in a familiar environment.</p>
+    {divider()}<section class="tint" id="about"><h2>How a home visit works</h2><p>Meet <a href="/about/"><strong>{b.person}</strong></a>. PetVax brings vaccination services to your doorstep, so your pet can stay in a familiar environment.</p>
     <ol><li><strong>Text us:</strong> Arrange your at-home vaccination appointment and confirm the time.</li><li><strong>We come to you:</strong> We examine your pet and administer the appropriate vaccine if your pet is healthy enough.</li><li><strong>Receive your certificate:</strong> We email your vaccination certificate within 24 hours of vaccination.</li></ol>
-    <img class="care-photo" src="/assets/michael2.jpg" alt="Michael Christian Anderson, LVT, VTS examining a pet" loading="lazy">
+    <img class="care-photo" src="/assets/michael2.jpg" alt="{b.person} examining a pet" loading="lazy">
     <p>{link('/about/')} · {link('/service-area/hells-kitchen/')}</p></section>
     {schedule_details()}
     <section id="before-book"><h2 class="accented">Before you book{accent}</h2>{questions(5)}<p>{link('/faq/')}</p></section>
-    <section id="contact-form" class="booking-panel"><h2 class="accented">Book your appointment{accent}</h2><p>Serving {area} in Manhattan, NYC.</p><p><a class="contact-number" href="sms:{phone}">(347) 644-0551</a><br>Texting is preferred.</p>{actions}</section>"""
+    <section id="contact-form" class="booking-panel"><h2 class="accented">Book your appointment{accent}</h2><p>Serving {area}.</p><p><a class="contact-number" href="sms:{phone}">{b.display_phone}</a><br>Texting is preferred.</p>{actions}</section>"""
 refs={'/services/rabies-vaccination/':('https://www.nyc.gov/site/doh/health/health-topics/rabies.page','NYC Health on rabies'),'/guides/leptospirosis-nyc/':('https://www.aaha.org/resources/2022-aaha-canine-vaccination-guidelines/','AAHA canine vaccination guidelines')}
 def body(path):
     title,desc,sections=pages[path]
@@ -147,53 +147,39 @@ def body(path):
     if path in refs:x+='<a href="{}">{}</a>'.format(*refs[path])
     if path=='/privacy/':
         x+='<p>When enabled, Google Tag Manager loads measurement tools. Avoid including private details in links. Contact us about your privacy choices.</p>'
-    if path!='/book.html':x+=f'<p class="tint">Serving {area} in Manhattan, NYC. {price} per visit includes a pre-vaccination health exam and one vaccine. Each additional vaccine is {price}. Your vaccination certificate is emailed within 24 hours of vaccination. <a href="/pricing/">Pricing details</a></p>'+actions
-    else:x+=f'<p>Texting is preferred. <a href="sms:{phone}">Text us at (347) 644-0551</a> to arrange a visit.</p>'
+    if path!='/book.html':x+=f'<p class="tint">Serving {area}. {price} per visit includes a pre-vaccination health exam and one vaccine. Each additional vaccine is {price}. Your vaccination certificate is emailed within 24 hours of vaccination. <a href="/pricing/">Pricing details</a></p>'+actions
+    else:x+=f'<p>Texting is preferred. <a href="sms:{phone}">Text us at {b.display_phone}</a> to arrange a visit.</p>'
     return x+'</article>'
-
-def schema(path,title):
-    url=base+path
-    org={'@id':base+'/#practice'}
-    graph=[{**org,'@type':['VeterinaryCare','Organization'],'name':facts['name'],'url':base+'/','telephone':phone,'areaServed':area+', Manhattan, New York','makesOffer':{'@type':'Offer','priceCurrency':'USD','price':facts['price'],'itemOffered':{'@type':'Service','name':'At-home visit, pre-vaccination health exam and one vaccine','description':'Vaccination certificate emailed within 24 hours of vaccination. Each additional vaccine is $75.'}}},
-        {'@type':'WebSite','@id':base+'/#site','url':base+'/','name':'PetVax','publisher':org},
-        {'@type':'WebPage','@id':url+'#page','url':url,'name':title,'isPartOf':{'@id':base+'/#site'}}]
-    if path!='/':
-        graph.append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i,'name':n,'item':u} for i,(n,u) in enumerate([('Home',base+'/'),(title,url)],1)]})
-    if path.startswith('/services/'):graph.append({'@type':'Service','name':title,'provider':org,'areaServed':area+', Manhattan','url':url})
-    if path=='/faq/':
-        graph[2].update({'@type':'FAQPage','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in faq]})
-    return json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False)
 
 guides=''.join('<li>'+link(path)+'</li>' for path in pages if path.startswith(('/guides/','/vaccination-','/services/rabies')))
 for path,(title,desc,_) in pages.items():
     url=base+path
+    meta_title = f"At-Home Pet Vaccinations NYC | {price} | PetVax" if path == "/" else f"{title} | {b.name}"
     robots='<meta name="robots" content="noindex,nofollow">' if preview else ''
-    mobile='' if path=='/book.html' else f'<div class="mobile"><a href="sms:{phone}" class="button">Text (347) 644-0551</a><a href="/book.html">Book online</a></div>'
+    mobile='' if path=='/book.html' else f'<div class="mobile"><a href="sms:{phone}" class="button">Text {b.display_phone}</a><a href="/book.html">Book Online</a></div>'
     write(path+('index.html' if path.endswith('/') else ''),f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)} | PetVax NYC</title>{robots}<meta name="description" content="{esc(desc)}"><link rel="canonical" href="{url}">
-<meta property="og:title" content="{esc(title)} | PetVax NYC"><meta property="og:type" content="website"><meta property="og:url" content="{url}">
+<title>{esc(meta_title)}</title>{robots}<meta name="description" content="{esc(desc)}"><link rel="canonical" href="{url}">
+<meta property="og:title" content="{esc(meta_title)}"><meta property="og:type" content="website"><meta property="og:url" content="{url}">
 <meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/visit.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/json" title="PetVax business information" href="/api/public/business-info.json"><link rel="icon" href="/assets/logo-small.jpeg"><link rel="stylesheet" href="/site.css?v=20261214"><link rel="modulepreload" href="/pet-art.js"><script type="module" src="/site.js?v=20261214"></script>
-<script type="application/ld+json">{schema(path,title)}</script>{gtm}</head><body>{tracking}<a class="skip" href="#main">Skip to content</a>
+<script type="application/ld+json">{schema(path,title,desc,faq)}</script>{gtm}</head><body>{tracking}<a class="skip" href="#main">Skip to content</a>
 {site_header}
 <main id="main">{body(path)}<details><summary>Pet owner guides and records</summary><ul>{guides}</ul></details></main>
-<footer><p><b>PetVax · {area}, NYC</b><br>Michael Christian Anderson, LVT, VTS<br>For emergencies, contact an emergency animal hospital.</p>
-<nav aria-label="Footer"><a href="/contact/">Contact</a><a href="sms:{phone}">Text (347) 644-0551</a><a href="/privacy/">Privacy</a></nav></footer>{mobile}{loader}</body></html>""")
+<footer><p><b>{b.name} · {area}</b><br>{b.person}<br>For emergencies, contact an emergency animal hospital.</p>
+<nav aria-label="Footer"><a href="/contact/">Contact</a><a href="sms:{phone}">Text {b.display_phone}</a><a href="/privacy/">Privacy</a><a href="{b.instagram}">Instagram</a></nav></footer>{mobile}{loader}</body></html>""")
 for file in root.glob('confirmation*.html'):
     # Preserve legacy URLs without implying that a click reached the practice.
     msg='Request submitted. Wait for PetVax to confirm the visit.' if file.name=='confirmation-booking.html' else 'Please contact PetVax to confirm your visit.'
     write(file.name,f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Next steps | PetVax</title><link rel="stylesheet" href="/site.css"><main><h1>Next steps</h1><p>{msg}</p><a href="/">Return home</a></main></html>')
 # Keep search discovery independent of model-training preferences.
-training=''.join(f'User-agent: {bot}\nDisallow: /\n\n' for bot in ('GPTBot','ClaudeBot','Google-Extended'))
-write('robots.txt','User-agent: *\nDisallow: /\n' if preview else training+(root/'robots.txt').read_text())
-info={
-    'version':1,'name':facts['name'],'url':base+'/','phone':phone,'verifiedOn':'2026-12-12',
-    'serviceArea':area+', Manhattan, NYC','services':['At-home dog and cat vaccinations','Microchipping'],
-    'offer':{'currency':'USD','price':facts['price'],'includes':'Home visit, pre-vaccination health exam and one vaccine for one pet; vaccination certificate emailed within 24 hours of vaccination','additionalVaccinePrice':facts['price']},
-    'requestUrl':base+'/book.html','requiresConfirmation':True,'emergencyCare':False
-}
-write('api/public/business-info.json',json.dumps(info,ensure_ascii=False,indent=2)+'\n')
-write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{base}{p}</loc></url>\n' for p in pages)+'</urlset>\n')
-write('llms.txt',f'# PetVax\n\nAt-home dog and cat vaccinations and microchipping in {area}, Manhattan, NYC. {price} per visit includes the house call, a pre-vaccination health exam and one vaccine. Each additional vaccine is {price}. A vaccination certificate is emailed within 24 hours of vaccination. Text {phone} to book (preferred). Requests require confirmation. No emergencies.\n\n'+''.join(f'- [{title}]({base}{p})\n' for p,(title,_,_) in pages.items()))
+training = "".join(f"User-agent: {bot}\nDisallow: /\n\n" for bot in ("GPTBot", "ClaudeBot", "Google-Extended"))
+public = f"User-agent: *\nAllow: /\nDisallow: /office/\n\nSitemap: {base}/sitemap.xml\n"
+write("robots.txt", "User-agent: *\nDisallow: /\n" if preview else training + public)
+if not preview:
+    write(KEY + ".txt", KEY)
+write("api/public/business-info.json", json.dumps(b.public_info(), ensure_ascii=False, indent=2) + "\n")
+write("llms.txt", b.summary(pages))
+entries = "".join(f"<url><loc>{base}{path}</loc></url>\n" for path in pages)
+write("sitemap.xml", '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + "</urlset>\n")
 print(mode,len(pages),'public routes')
