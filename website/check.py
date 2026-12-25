@@ -4,6 +4,12 @@ from pathlib import Path
 from xml.etree import ElementTree
 from urllib.parse import urlsplit
 import base64,json,os,subprocess,sys
+from business import business
+from content import faq
+from comparison import render
+from indexnow import KEY
+from html import escape
+from datetime import date
 os.chdir(Path(__file__).resolve().parent.parent)
 out=Path('_site')
 class Check(HTMLParser):
@@ -12,6 +18,7 @@ class Check(HTMLParser):
         self.links=[]
         self.ids=set()
         self.count=0
+        self.description=""
         self.canonical=''
         self.schema=False
         self.graph=None
@@ -22,6 +29,7 @@ class Check(HTMLParser):
         if 'id' in a:
             assert a['id'] not in self.ids,a['id']
             self.ids.add(a['id'])
+        if tag=='meta' and a.get('name')=='description': self.description=a['content']
         if tag=='h1': self.count+=1
         if tag=='title': self.title=True
         if tag=='link' and a.get('rel')=='canonical': self.canonical=a['href']
@@ -36,7 +44,12 @@ class Check(HTMLParser):
         if self.title:self.name+=data
 for mode in ('legacy','office','preview'):
     subprocess.run([sys.executable,'website/build.py'],env={**os.environ,'PETVAX_BOOKING':mode},check=True)
-    routes={urlsplit(e.text).path for e in ElementTree.parse(out/'sitemap.xml').iterfind('.//{*}loc')}
+    sitemap = ElementTree.parse(out/'sitemap.xml')
+    urls = [e.text for e in sitemap.iterfind('.//{*}loc')]
+    routes = {urlsplit(u).path for u in urls}
+    assert len(routes) == len(urls) and set(urls) == {business.base+p for p in routes}
+    assert all(date.fromisoformat(e.text) <= date.today() for e in sitemap.iterfind('.//{*}lastmod'))
+    assert {'/', '/book.html', '/partners/', '/guides/adult-boosters/'} <= routes
     files={f.relative_to(out).as_posix() for f in out.rglob('*') if f.is_file()}
     assert all(f.split('.')[-1] in {'html','xml','txt','js','jpg','jpeg','css','svg','json'} or f in {'CNAME','.petvax-build'} for f in files)
     assert not any(f.startswith(('office/','.agents/','media/','index-')) for f in files)
@@ -71,13 +84,30 @@ for mode in ('legacy','office','preview'):
             assert mime=='data:image/webp;base64' and base64.b64decode(data,validate=True)[8:12]==b'WEBP'
     info=json.loads((out/'api/public/business-info.json').read_text())
     assert info['offer']['price']==75 and info['requiresConfirmation'] and 'Hell’s Kitchen' in info['serviceArea']
-    assert set(info)=={'version','name','url','phone','verifiedOn','serviceArea','services','offer','requestUrl','requiresConfirmation','emergencyCare'}
+    assert set(info)=={'version','name','url','phone','verifiedOn','serviceArea','services','offer','requestUrl','requiresConfirmation','emergencyCare','documentation','profiles','preferredContact','eligibility','microchipping'}
+    assert info['name']=='PetVax NYC' and info['phone']=='+13476440551'
+    assert info['documentation']==business.documentation and info['offer']['includes']==business.includes
+    summary=(out/'llms.txt').read_text()
+    assert summary.startswith('# PetVax NYC\n') and len(summary.encode()) < 10_000
+    for fact in (business.pricing,business.documentation,business.book,business.phone,business.area,business.verified):
+        assert fact in summary, fact
+    assert not any(name in summary for name in ('/referrals/', 'confirmation-', 'GPTBot'))
+    assert not business.referral_enabled and '/referrals/' not in routes
+    confirmations={f for f in files if f.startswith('confirmation')}
+    assert len(confirmations)==4
+    assert all('content="noindex"' in (out/f).read_text() and 'gtm.js' not in (out/f).read_text() for f in confirmations)
+    assert {p for p in files if p.endswith('.html')} == confirmations | {r[1:]+('index.html' if r.endswith('/') else '') for r in routes}
+    if mode=='preview':
+        assert 'Disallow: /' in (out/'robots.txt').read_text() and KEY+'.txt' not in files
+    else:
+        assert (out/(KEY+'.txt')).read_text()==KEY
     if mode!='preview':
         from urllib.robotparser import RobotFileParser
         bots=RobotFileParser()
         bots.parse((out/'robots.txt').read_text().splitlines())
-        for bot in ['Googlebot','Bingbot','OAI-SearchBot','Claude-SearchBot','PerplexityBot']:
-            assert bots.can_fetch(bot,info['url']),bot
+        for bot in ['Googlebot','Bingbot','Applebot','Claude-User','OAI-SearchBot','Claude-SearchBot','PerplexityBot']:
+            assert all(bots.can_fetch(bot,u) for u in urls + [info['url']+f for f in ('site.js','site.css','assets/visit.svg','api/public/business-info.json','llms.txt')]),bot
+            assert not bots.can_fetch(bot,info['url']+'office/'),bot
         for bot in ['GPTBot','ClaudeBot','Google-Extended']:
             assert not bots.can_fetch(bot,info['url']),bot
     docs={}
@@ -85,7 +115,7 @@ for mode in ('legacy','office','preview'):
         filename=route[1:]+('index.html' if route.endswith('/') else '')
         s=(out/filename).read_text()
         assert 'class="pet-divider"' in s and 'class="mascot"' in s
-        assert 'type="module" src="/site.js?v=20261214"' in s and not any(url in s for url in art['pets'])
+        assert 'type="module" src="/site.js?v=20261224"' in s and not any(url in s for url in art['pets'])
         assert s.count('id="motion"')==s.count('id="loading"')==1
         assert 'Michael' not in s.replace('Michael Christian Anderson, LVT, VTS', ''), route
         assert 'Michael Christian Anderson, LVT, VTS' in s, route
@@ -94,10 +124,26 @@ for mode in ('legacy','office','preview'):
         doc=Check()
         doc.feed(s)
         assert doc.count==1 and doc.canonical=='https://www.petvax.org'+route and doc.graph[2]['url']==doc.canonical
-        assert ('noindex' in s)==(mode=='preview') and s.count('gtm.js?id=')==int(mode!='preview')
+        assert ('noindex' in s)==(mode=='preview') and s.count('gtm.js?id=')==int(mode!='preview' and route!='/book.html')
         assert not any(x in s for x in ['Hell’s Kitchen only','Albany','tailwindcss.com','@action','@provider'])
+        org=doc.graph[0]
+        assert org['@id']==business.base+'/#practice' and org['@type']=='Organization'
+        assert org['name']==info['name'] and org['sameAs']==info['profiles'] and org['telephone']==info['phone']
+        offers=org['hasOfferCatalog']['itemListElement']
+        assert [o['price'] for o in offers]==[75,75] and all(o['priceCurrency']=='USD' for o in offers)
+        assert doc.description and doc.graph[2]['description']==doc.description
+        assert not any(v in s for v in ('Dr. ', 'DVM', 'aggregateRating', 'streetAddress', 'openingHours', 'Good Neighbors, Happy Pets', '$10 credit', 'name="referral_code"', 'petvax.ai','health exam','@quote','@code','@area','@records')),route
+        if route in ('/', '/pricing/'):
+            chart=render(75)
+            assert ('id="comparison"' in s)==bool(chart) and chart in s
         docs[route]=doc
     assert len(routes)==len(set(d.name for d in docs.values()))>=20
+    assert len(routes)==len(set(d.description for d in docs.values()))
+    reachable={'/'}
+    for _ in range(len(routes)):
+        reachable.update({urlsplit(a).path for r in list(reachable) for a in docs[r].links if urlsplit(a).path in routes})
+        if reachable==routes:break
+    assert reachable==routes,routes-reachable
     for route,d in docs.items():
         for link in d.links:
             u=urlsplit(link)
@@ -110,12 +156,17 @@ for mode in ('legacy','office','preview'):
     assert 'Hell’s Kitchen and surrounding neighborhoods' in b and 'Chelsea' not in b
     assert 'Text Us to Book' in home and 'sms:+13476440551' in home
     assert 'Each additional vaccine is $75.' in home and 'within 24 hours of vaccination' in home
-    assert 'class="hero-number">(347) 644-0551' in home and 'href="sms:+13476440551"' in home
+    assert 'class="hero-number"><span class="contact-label">Text Us to Book</span>(347) 644-0551' in home and 'href="sms:+13476440551"' in home
     assert 'id="schedules"' in home and 'Puppy vaccine schedule' in home and 'Cat vaccines' in home
     assert 'michael2.jpg' in files or 'assets/michael2.jpg' in files
     css=(out/'site.css').read_text()
     assert '.site-header{position:sticky;top:0' in css and 'overflow-wrap:anywhere' not in css
-    assert 'Pre-vaccination health exam' in home and 'Check the service area' not in home
+    assert 'House call and pre-vaccination assessment' in home and 'Check the service area' not in home
     assert info['offer']['additionalVaccinePrice']==75 and 'surrounding neighborhoods' in info['serviceArea']
-    assert len(docs['/faq/'].graph[2]['mainEntity'])==16
+    entities=docs['/faq/'].graph[2]['mainEntity']
+    assert [(e['name'],e['acceptedAnswer']['text']) for e in entities]==faq
+    faq_html=(out/'faq/index.html').read_text()
+    assert all(f'<summary>{escape(q)}</summary><p>{escape(a)}</p>' in faq_html for q,a in faq)
+    assert 'googletagmanager.com' not in b and 'name="zip"' not in b
+    assert 'At-Home Pet Vaccinations NYC | $75 | PetVax'==docs['/'].name
     print(len(files),'files,',sum(len(d.links) for d in docs.values()),'local references passed')
