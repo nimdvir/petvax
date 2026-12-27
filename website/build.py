@@ -244,10 +244,10 @@ def body(path):
     if path in related:
         x+='<p>'+' · '.join(link(p) for p in related[path])+'</p>'
     if path=='/privacy/':
-        x+='''<h2>Measurement choices</h2><p>Google Tag Manager loads analytics and advertising tools on public pages. Booking form fields are kept separate. Global Privacy Control disables these tags. With additional measurement enabled, this tab remembers approved campaign labels until you close it. Contact details and pet records are excluded. You can change your preference here.</p>
+        x+='''<h2>Measurement choices</h2><p>Google Tag Manager loads analytics and advertising tools on public pages. Booking form fields are kept separate. By default they count page views and actions such as opening a text message, following a booking link or viewing prices. Global Privacy Control turns this off, and you can turn it off below. If you allow campaign labels, this tab also remembers which approved link brought you here until you close it. Contact details and pet records are excluded. You can change your preference here.</p>
         <div id="analytics-choice" hidden><label>Measurement on this browser<select>
-        <option value="default">Standard Google tags</option>
-        <option value="yes">Google tags and additional interaction events</option>
+        <option value="default">Page views and interaction events (default)</option>
+        <option value="yes">Default plus campaign labels in this tab</option>
         <option value="no">Off</option></select></label><output aria-live="polite"></output></div>'''
     if path != '/book.html':
         if path == '/pricing/':
@@ -275,7 +275,7 @@ for path,(title,desc,_) in pages.items():
 <title>{esc(meta_title)}</title>{robots}<meta name="description" content="{esc(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:title" content="{esc(meta_title)}"><meta property="og:type" content="website"><meta property="og:url" content="{url}">
 <meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/visit.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="alternate" type="application/json" title="PetVax business information" href="/api/public/business-info.json"><link rel="icon" href="/assets/logo-small.jpeg"><link rel="stylesheet" href="/site.css?v=20261224b"><link rel="modulepreload" href="/pet-art.js"><script type="module" src="/site.js?v=20261224b"></script>
+<link rel="alternate" type="application/json" title="PetVax business information" href="/api/public/business-info.json"><link rel="icon" href="/assets/logo-small.jpeg"><link rel="stylesheet" href="/site.css?v=20261227"><link rel="modulepreload" href="/pet-art.js"><script type="module" src="/site.js?v=20261227"></script>
 <script type="application/ld+json">{schema(path,title,desc,faq)}</script>{tags}</head><body data-mode="{mode}"><a class="skip" href="#main">Skip to content</a>
 {site_header}
 <main id="main"{" data-pricing" if path=="/pricing/" else ""}>{body(path)}<details><summary>Pet owner guides and records</summary><ul>{guides}</ul></details></main>
@@ -302,7 +302,7 @@ modified = dict.fromkeys(("/", "/book.html", "/pricing/", "/faq/", "/about/", "/
                           "/vaccination-certificates/", "/guides/adult-boosters/",
                           "/service-area/hells-kitchen/", "/guides/puppy-vaccinations/"), "2026-12-24")
 modified.update(dict.fromkeys(("/", "/book.html", "/pricing/", "/faq/", "/about/", "/service-area/",
-                               "/services/microchipping/"), "2026-12-26"))
+                               "/services/microchipping/", "/privacy/"), "2026-12-26"))
 entries = ""
 for path in pages:
     stamp = f"<lastmod>{modified[path]}</lastmod>" if path in modified else ""

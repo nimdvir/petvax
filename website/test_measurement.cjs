@@ -96,7 +96,16 @@ for (const [consent,gpc] of [['no',false], ['yes',true]]) {
   assert.equal(page.data.length, 0);
   assert.equal(storage.size, 0);
 }
-assert.equal(load('index.html',labels,null).link.search,labels);
+page = load('index.html',labels,null);
+assert.equal(page.link.search,labels);
+page.click('sms:+13476440551');
+page.click(page.link);
+page.views.forEach(view=>view());
+// Events are on by default. Remembering campaign labels still needs a choice.
+const byDefault = page.data.map(item=>item.event).filter(name=>name !== 'gtm.js');
+assert.deepEqual(byDefault.slice(0,3), ['sms_click','booking_click','pricing_view']);
+assert.equal(storage.size, 0);
+assert.equal(load('index.html',labels,null,true).data.length,0);
 assert.equal(load('pricing/index.html').link.search,'');
 for (const query of ['?utm_source=custom','?utm_medium=organic','?utm_source=gbp&utm_source=apple']) {
   assert.equal(load('index.html',query).link.search,'');

@@ -28,7 +28,8 @@ async function sandbox(browser, origin, device) {
   });
   await page.addInitScript(() => {
     window.dataLayer = [];
-    window.petvaxAnalyticsConsent = sessionStorage.consent === 'yes';
+    window.petvaxAnalyticsConsent = {yes: true, default: undefined}[sessionStorage.consent];
+    if (!['yes', 'default'].includes(sessionStorage.consent)) window.petvaxAnalyticsConsent = false;
     Object.defineProperty(navigator, 'globalPrivacyControl', {value: sessionStorage.gpc === 'yes'});
     window.addEventListener('click', event => {
       if (event.target.closest('a')) event.preventDefault(); // includes external SMS handlers
@@ -98,12 +99,12 @@ async function events(page) {
 }
 
 async function analytics(page, origin, compare) {
-  for (const [consent, gpc] of [['no', 'no'], ['yes', 'yes'], ['yes', 'no']]) {
+  for (const [consent, gpc] of [['no', 'no'], ['yes', 'yes'], ['default', 'yes'], ['default', 'no'], ['yes', 'no']]) {
     await page.evaluate(([c,g]) => { sessionStorage.consent = c; sessionStorage.gpc = g; }, [consent, gpc]);
     await page.goto(origin + '/?utm_source=instagram&private=ignored');
     await page.locator('.header-phone').click();
     const booking = page.locator('main a[href*="/book.html"]').first();
-    const enabled = consent === 'yes' && gpc === 'no';
+    const enabled = consent !== 'no' && gpc === 'no';
     assert.equal(await booking.evaluate(el => el.href), origin + '/book.html' +
       (enabled ? '?utm_source=instagram' : ''));
     await booking.click();

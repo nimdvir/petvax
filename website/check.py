@@ -121,7 +121,7 @@ for mode in ('legacy','office','preview'):
         filename=route[1:]+('index.html' if route.endswith('/') else '')
         s=(out/filename).read_text()
         assert 'class="pet-divider"' in s and 'class="mascot"' in s
-        assert 'type="module" src="/site.js?v=20261224b"' in s and not any(url in s for url in art['pets'])
+        assert 'type="module" src="/site.js?v=20261227"' in s and not any(url in s for url in art['pets'])
         assert s.count('id="motion"')==s.count('id="loading"')==1
         assert 'Michael' not in s.replace('Michael Christian Andersen, LVT, VTS', ''), route
         assert 'Michael Christian Andersen, LVT, VTS' in s, route

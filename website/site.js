@@ -204,8 +204,9 @@ if (preference) {
     }
   };
 }
+// Owner approved event names by default on December 26, 2026. Off and GPC always win.
 function measure(event) {
-  if (window.petvaxAnalyticsConsent === true && navigator.globalPrivacyControl !== true &&
+  if (window.petvaxAnalyticsConsent !== false && navigator.globalPrivacyControl !== true &&
       document.body.dataset.mode !== 'preview') {
     (window.dataLayer ||= []).push({event});
   }
