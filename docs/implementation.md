@@ -1,6 +1,104 @@
 # PetVax NYC release report
 
-## Current release • December 25, 2026
+## Current release • December 26, 2026 (New York)
+
+Checks ran December 27 UTC. [PR 7](https://github.com/nimdvir/petvax/pull/7) merged as [6e460a4](https://github.com/nimdvir/petvax/commit/6e460a43abcd4f3b64e3759bef20588f59f6a646) and deployed in [Pages run 52050058015](https://github.com/nimdvir/petvax/actions/runs/52050058015). The crawler policy commit [9b0dcd5](https://github.com/nimdvir/petvax/commit/9b0dcd5f95960fff14adf54d290a74965beeb893) and its [run 51726534022](https://github.com/nimdvir/petvax/actions/runs/51726534022) were confirmed successful, and the policy is intact.
+
+| File | Change |
+|---|---|
+| `website/business.py` | Surname **Andersen**. One identity statement used in Organization `disambiguatingDescription` and llms.txt. International phone format in llms.txt. Facts dated December 26. |
+| `website/content.py` | Clearer titles for pricing, service area and microchipping. FAQ answers for dog vaccination cost, mobile service and anxious pets. |
+| `website/comparison.py`, `test_comparison.py` | Four sources rechecked, fees unchanged. Adult-visit label, $225 puppy and kitten starting fee, scope differences and a statement that PetVax is not always the lowest-cost choice. |
+| `website/build.py` | FAQ and booking titles, `404.html` with noindex, sitemap dates for seven edited routes. |
+| `website/check.py` | Fails the build if the former surname spelling appears in any public file. Checks the identity statement and 404 page. |
+| `docs/` | This report, UTM conventions and the professional review entry. |
+
+### 1. Implemented and independently verified
+
+**Production files.** All 98 public files returned HTTP 200 and matched the build byte for byte with unique query strings and no-cache headers. 88 were CDN misses. None carried X-Robots-Tag or the former spelling. HTTP, apex and slashless URLs redirect with 301 to the canonical address.
+
+| Resource | HTTP and type |
+|---|---|
+| [robots.txt](https://www.petvax.org/robots.txt) | 200 text/plain |
+| [llms.txt](https://www.petvax.org/llms.txt) | 200 text/plain |
+| [sitemap.xml](https://www.petvax.org/sitemap.xml) | 200 application/xml, 22 URLs |
+| [business-info.json](https://www.petvax.org/api/public/business-info.json) | 200 application/json |
+
+Exact live robots.txt
+
+```text
+User-agent: *
+Disallow: /office/
+Allow: /
+
+Sitemap: https://www.petvax.org/sitemap.xml
+```
+
+**Crawlers.** The 13 named crawlers received the exact public content on home, pricing, about, robots.txt and llms.txt, 65 of 65 requests. These are user-agent simulations from one network. They cannot prove how a firewall treats real crawler addresses.
+
+**Office protection.** `https://www.petvax.org/office/` and paths below it return 404 with meta `noindex,nofollow`. Nothing private is hosted there. GitHub Pages cannot send custom headers, so there is no X-Robots-Tag. On `office.petvax.org`, the root and `/leads` redirect to sign-in with 307, the sign-in page has meta `noindex, nofollow` and robots.txt disallows everything. Office was not changed.
+
+**Structured data.** The hosted [Schema.org validator](https://validator.schema.org/) fetched all 22 live pages, including FAQPage, with 0 errors and 0 warnings. PetVax stays typed as `Organization`. `VeterinaryCare` would imply a veterinary practice, and `LocalBusiness` describes a physical location that is not published. No ratings, hours or address are marked up.
+
+**Interface.** 22 pages plus the 404 page at 320 and 1440 px on production showed no horizontal overflow, console errors or axe-core WCAG 2.0–2.2 A/AA violations, with one H1 each. Tag requests were stubbed in that run. The Chromium interaction suite passed for sticky header, menu, SMS links, reduced motion, form validation and mocked responses across five device profiles. No physical device or WebKit run this time.
+
+**Live mobile Lighthouse 13.9.1**, from one cloud machine with GTM loaded and analytics collection requests blocked
+
+| Page | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Home, median of 3 | 89 | 100 | 100 | 100 | 1.1 s | 450 ms | 0 |
+| Pricing, one run | 85 | 100 | 100 | 100 | 1.1 s | 580 ms | 0 |
+| Booking, one run | 100 | 100 | 100 | 100 | 0.9 s | 0 ms | 0 |
+
+Booking has no Google tags and no blocking time, which points to the tag scripts as the main cost elsewhere. These are lab figures, not comparable with the local runs below that excluded GTM. PageSpeed Insights returned HTTP 429, so there is no field data.
+
+**Analytics behavior.** The live site and live GTM container ran in a browser with collection requests captured and stopped before reaching Google.
+
+| Event | Website emits it | Reaches GA4 |
+|---|---|---|
+| `page_view` | Google tag | Yes, G-C8PXRSP80T |
+| `sms_click` | Only with opt-in | No GTM trigger. SMS clicks do fire a Google Ads conversion. |
+| `booking_click`, `pricing_view`, `competitor_comparison_view` | Only with opt-in | No GTM trigger |
+| `booking_form_start` | Only with opt-in | No. The booking page intentionally loads no Google tags. |
+| `booking_request_submitted` | Not in production | No. FormSubmit is a cross-origin form handler and gives the page no verifiable receipt. |
+| `referral_share`, `review_link_click` | Inactive | No. Referral credit is off and no review link is verified. |
+
+Opt-in means choosing additional measurement on the privacy page, so few visitors will produce these events. Off suppressed every tag. No name, phone number, email or form value appeared in captured requests. Ads conversion requests carried an empty user-data marker (`em=tv.1`), so review the enhanced conversions setting. The booking form is on the PetVax page, not in an embedded widget. The confirmation page loads no tags, so visits to it are not counted as bookings.
+
+**Unchanged by design.** $75 visit, $75 additional vaccine, no automatic discounts, disabled referral credit, tag IDs, artwork, booking flow and 31-day comparison expiry.
+
+### 2. Implemented but awaiting deployment
+
+None.
+
+### 3. Requires authenticated account access
+
+- GTM. Add consent-aware triggers and GA4 event tags for the names above, then confirm in Preview and DebugView. Neither was available in this session.
+- GA4 and Google Ads. Review automatic form detection and enhanced conversions.
+- [Google Rich Results Test](https://search.google.com/test/rich-results) stopped at “Log in and try again.” No Google result is claimed. FAQ rich results are unlikely for this type of site in any case.
+- Search Console, Bing, Google Business Profile and directory corrections. See [owner checks](growth.md#owner-checks-after-release). Update the surname there too.
+
+### 4. Requires owner approval
+
+- Microchipping availability, price and any visit fee.
+- Whether interaction events should be measured by default instead of by opt-in.
+- Address suppression, public business category, hours and review link.
+- Any referral credit, after the legal review below.
+- Adding an X-Robots-Tag header to `office.petvax.org`. It is optional hardening in a separate application.
+
+### 5. Requires professional or legal verification
+
+- LVT registration under **Andersen** and the VTS specialty and issuing academy. The owner confirmed the spelling, not documents.
+- Supervising veterinarian, medical orders, vaccine administration authority and microchip insertion.
+- Rabies vaccination supervision and who signs certificates.
+- Registered legal business name. The site publishes none.
+- The $10 referral credit and comparison advertising rules. See [New York review](ny-review.md).
+
+### Rollback for this release
+
+On a branch from current main, run `git revert -m 1 6e460a4`, then the checks in the README. This restores the former surname spelling, so prefer a targeted fix.
+
+## Previous release • December 25, 2026
 
 **Implemented and independently verified.** The owner-approved public crawler policy at [9b0dcd5](https://github.com/nimdvir/petvax/commit/9b0dcd5f95960fff14adf54d290a74965beeb893) passed [Pages run 51726534022](https://github.com/nimdvir/petvax/actions/runs/51726534022). The release from `codex/petvax-final-discovery` was fast-forwarded into main. [Pages run 51728641583](https://github.com/nimdvir/petvax/actions/runs/51728641583) succeeded at [2b50ecc](https://github.com/nimdvir/petvax/commit/2b50ecce5dd1f0344ac89d7b5f9f2c80912fdf1b). No public code awaits deployment.
 
@@ -43,7 +141,7 @@ All 22 JSON-LD graphs passed local Schema.org term, domain and typed-child range
 - **IndexNow.** Nine materially changed pages submitted once after live verification, HTTP 200. These were home, pricing, dog, cat, puppy, Hell’s Kitchen, partners, FAQ and privacy. This acknowledges receipt only. Google does not use IndexNow.
 - **Requires authenticated access.** Google property ownership, sitemap read, selected canonicals, index coverage, AI inclusion, manual actions, Bing indexing and citations, analytics events and profile settings remain unconfirmed. Use the [owner checklist](growth.md#owner-checks-after-release). No DNS, listing, GA4 or GTM edits were made. Prioritize address privacy. No address was added to the site.
 - **Discovery sample.** Four of ten web queries returned the older homepage title. All seven direct AI products remained unmeasured. See [monthly audit](growth.md#monthly-review--15th-of-the-month). One active monthly task was confirmed for the 15th in New York. No duplicate was created.
-- **Requires owner or professional review.** Verify Anderson versus Andersen against professional documentation. The published form remains Michael Christian Anderson, LVT, VTS. No independent credential match, veterinary supervision or authorization is asserted. Confirm product availability, microchip and visit fees, hours, address suppression, category and review link. Do not enable credits, campaigns or renewals without the applicable approvals. See [clinical and legal checks](ny-review.md).
+- **Requires owner or professional review.** The surname spelling was an open question at this release and is now resolved as Andersen. No independent credential match, veterinary supervision or authorization is asserted. Confirm product availability, microchip and visit fees, hours, address suppression, category and review link. Do not enable credits, campaigns or renewals without the applicable approvals. See [clinical and legal checks](ny-review.md).
 
 ## Previous release • December 24, 2026
 
@@ -65,13 +163,13 @@ The 20 canonical pages on the previous site matched a local `legacy` build of `b
 
 ## Published comparison
 
-Checked December 24 in New York. A PetVax visit is $75 for one eligible pet, including the house call, assessment and one vaccine. Each additional vaccine is $75. No automatic discounts.
+Rechecked December 26 in New York. A PetVax visit is $75 for one eligible pet, including the house call, assessment and one vaccine. Each additional vaccine is $75. No automatic discounts.
 
 - [Visiting Vet NYC](https://www.visitingvetnyc.com/faq.html) lists $220 for the house call and annual vaccination exam, plus vaccines.
-- [Village House Call Vet](https://www.villagehousecallvet.com/faq-s/) lists a $300 standard exam plus vaccines from $48, before travel. Other exam types differ.
+- [Village House Call Vet](https://www.villagehousecallvet.com/faq-s/) lists a $300 standard exam plus vaccines from $48 to $95, before travel. This is the adult-visit benchmark. Puppy and kitten wellness visits start at $225 before vaccines and travel.
 - The chart calculates 66% and 78% relative to those specific starting amounts. Services differ. A separate clinic FAQ links Vetco [Upper West Side](https://stores.petco.com/ny/new-york/vaccinations-newyork-ny-1750.html) at $43 and [Turtle Bay](https://stores.petco.com/ny/new-york/vaccinations-newyork-ny-3746.html) at $45 for the rabies vaccine alone.
 
-Recheck all four before January 24, 2027 UTC. The chart expires after 31 days in both browser and build. A human must reverify prices to renew them. Monitor scheduled Actions, which GitHub can delay or suspend.
+Recheck all four before January 26, 2027 UTC. The chart expires after 31 days in both browser and build. A human must reverify prices to renew them. Monitor scheduled Actions, which GitHub can delay or suspend.
 
 ## Historical mobile measurements and checks
 
@@ -105,7 +203,7 @@ Medians of three Lighthouse 13.9.1 mobile runs per local production build, Chrom
 
 **Account access.** Follow [growth operations](growth.md) for Google Search Console, Bing, GTM, GA4, directories, profile privacy and Nextdoor. The Maps redirect contained an address and the destination rate-limited access. Confirm privacy, current name, category, hours and review count before publication. No directory edits, paid promotions, partnerships or external messages were made.
 
-**Owner and professional review.** The requested name Michael Christian Anderson, LVT, VTS was retained. NYSED search during maintenance was inconclusive. Confirm spelling, registration, specialty, professional arrangements, clinical guidance, microchipping and authorization of records privately. Rabies is informational only. The proposed referral credit raises a professional conduct issue. Obtain documented legal clearance and owner approval before reconsidering it. See [New York review](ny-review.md).
+**Owner and professional review.** NYSED search during maintenance was inconclusive. Confirm registration, specialty, professional arrangements, clinical guidance, microchipping and authorization of records privately. Rabies is informational only. The proposed referral credit raises a professional conduct issue. Obtain documented legal clearance and owner approval before reconsidering it. See [New York review](ny-review.md).
 
 **Monthly.** A read-only visibility audit was scheduled for the 15th, New York time. Use the [seven-platform checklist and log](growth.md) to record missing access, compare observed citations and track changes. Review all public facts and accessibility quarterly.
 
