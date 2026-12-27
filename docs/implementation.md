@@ -57,13 +57,13 @@ Booking has no Google tags and no blocking time, which points to the tag scripts
 | Event | Website emits it | Reaches GA4 |
 |---|---|---|
 | `page_view` | Google tag | Yes, G-C8PXRSP80T |
-| `sms_click` | Only with opt-in | No GTM trigger. SMS clicks do fire a Google Ads conversion. |
-| `booking_click`, `pricing_view`, `competitor_comparison_view` | Only with opt-in | No GTM trigger |
-| `booking_form_start` | Only with opt-in | No. The booking page intentionally loads no Google tags. |
+| `sms_click` | Yes, by default | No GTM trigger. SMS clicks do fire a Google Ads conversion. |
+| `booking_click`, `pricing_view`, `competitor_comparison_view` | Yes, by default | No GTM trigger |
+| `booking_form_start` | Yes, by default | No. The booking page intentionally loads no Google tags. |
 | `booking_request_submitted` | Not in production | No. FormSubmit is a cross-origin form handler and gives the page no verifiable receipt. |
 | `referral_share`, `review_link_click` | Inactive | No. Referral credit is off and no review link is verified. |
 
-Opt-in means choosing additional measurement on the privacy page, so few visitors will produce these events. Off suppressed every tag. No name, phone number, email or form value appeared in captured requests. Ads conversion requests carried an empty user-data marker (`em=tv.1`), so review the enhanced conversions setting. The booking form is on the PetVax page, not in an embedded widget. The confirmation page loads no tags, so visits to it are not counted as bookings.
+The owner approved measuring these events by default on December 26, 2026, replacing the earlier opt-in. Off and Global Privacy Control suppress every tag and event. Remembering campaign labels across pages still needs a choice on the [privacy page](https://www.petvax.org/privacy/). No name, phone number, email or form value appeared in captured requests. Ads conversion requests carried an empty user-data marker (`em=tv.1`), so review the enhanced conversions setting. The booking form is on the PetVax page, not in an embedded widget. The confirmation page loads no tags, so visits to it are not counted as bookings.
 
 **Unchanged by design.** $75 visit, $75 additional vaccine, no automatic discounts, disabled referral credit, tag IDs, artwork, booking flow and 31-day comparison expiry.
 
@@ -73,7 +73,7 @@ None.
 
 ### 3. Requires authenticated account access
 
-- GTM. Add consent-aware triggers and GA4 event tags for the names above, then confirm in Preview and DebugView. Neither was available in this session.
+- GTM. Add Custom Event triggers and GA4 event tags for the names above, then confirm in Preview and DebugView. Neither was available in this session.
 - GA4 and Google Ads. Review automatic form detection and enhanced conversions.
 - [Google Rich Results Test](https://search.google.com/test/rich-results) stopped at “Log in and try again.” No Google result is claimed. FAQ rich results are unlikely for this type of site in any case.
 - Search Console, Bing, Google Business Profile and directory corrections. See [owner checks](growth.md#owner-checks-after-release). Update the surname there too.
@@ -81,7 +81,6 @@ None.
 ### 4. Requires owner approval
 
 - Microchipping availability, price and any visit fee.
-- Whether interaction events should be measured by default instead of by opt-in.
 - Address suppression, public business category, hours and review link.
 - Any referral credit, after the legal review below.
 - Adding an X-Robots-Tag header to `office.petvax.org`. It is optional hardening in a separate application.
