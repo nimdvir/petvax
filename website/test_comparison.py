@@ -26,6 +26,10 @@ class Comparison(TestCase):
         self.assertIn("Travel costs extra", "".join(chart.itertext()))
         self.assertIn("66% below this $220", "".join(chart.itertext()))
         self.assertIn("78% below this $348", "".join(chart.itertext()))
+        text = "".join(chart.itertext())
+        self.assertIn("exam for an adult pet ($300) + one vaccine from $48", text)
+        self.assertIn("Puppy and kitten wellness visits start at $225 before vaccines and travel", text)
+        self.assertIn("not the lowest-cost choice for every pet", text)
         for fee in self.fees:
             section = chart.find("dl") if fee.exam else chart.find(".//details")
             self.assertIn(fee.source, [a.get("href") for a in section.iter("a")])

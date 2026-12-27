@@ -84,8 +84,8 @@ pages['/guides/leptospirosis-nyc/']=('Leptospirosis vaccination in NYC',
     'Bring your dog’s vaccine record and ask your veterinarian whether leptospirosis is listed and when to review it.',
     [('What to bring','Check whether your dog’s record names leptospirosis separately or lists it in a combination product. Bring the record so the clinician can check what was given.'),
     ('Questions for a city walk','Tell the clinician about parks, puddles and other places your dog explores. Ask your veterinarian how your dog’s history affects the next visit.')])
-pages['/faq/']=('Questions about house calls','Check service limits, visit preparation, paperwork and scheduling before you request an appointment.',[])
-pages['/book.html']=('Request an appointment', b.pricing + " " + b.eligibility, [])
+pages['/faq/']=('At-home pet vaccination FAQ','Check service limits, visit preparation, paperwork and scheduling before you request an appointment.',[])
+pages['/book.html']=('Request an at-home pet vaccination visit', b.pricing + " " + b.eligibility, [])
 pages['/']=('At-Home Dog & Cat Vaccinations in Hell’s Kitchen, NYC',f'Pet vaccinations at home in Hell’s Kitchen, Manhattan. {price} includes the visit, pre-vaccination assessment and one vaccine. Text us to book.',[])
 for species in ('dog','cat'):
     pages[f'/guides/{species}-breeds/']=(f'{species.title()} breeds and home visits',f'Find a breed or coat type and prepare for a {species} vaccination visit in a Manhattan apartment.',[])
@@ -285,6 +285,8 @@ for file in root.glob('confirmation*.html'):
     # Preserve legacy URLs without implying that a click reached the practice.
     msg='If you sent a request, wait for PetVax to confirm your visit.' if file.name=='confirmation-booking.html' else 'Please contact PetVax to confirm your visit.'
     write(file.name,f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="referrer" content="strict-origin"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Next steps | PetVax</title><link rel="stylesheet" href="/site.css"><main><h1>Next steps</h1><p>{msg}</p><a href="/">Return home</a></main></html>')
+# Pages serves this with HTTP 404 for unknown paths, including /office/ on this host.
+write('404.html','<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Page not found | PetVax NYC</title><link rel="stylesheet" href="/site.css"></head><body><main><h1>Page not found</h1><p>This page is not available. You can <a href="/">return home</a>, <a href="/pricing/">check pricing</a> or <a href="/book.html">request a visit</a>.</p></main></body></html>')
 # Owner approved public search, retrieval and AI training/grounding access.
 # Keep previews and private Office routes restricted.
 public = f"User-agent: *\nDisallow: /office/\nAllow: /\n\nSitemap: {base}/sitemap.xml\n"
@@ -299,6 +301,8 @@ modified = dict.fromkeys(("/", "/book.html", "/pricing/", "/faq/", "/about/", "/
                           "/services/rabies-vaccination/", "/service-area/", "/partners/",
                           "/vaccination-certificates/", "/guides/adult-boosters/",
                           "/service-area/hells-kitchen/", "/guides/puppy-vaccinations/"), "2026-12-24")
+modified.update(dict.fromkeys(("/", "/book.html", "/pricing/", "/faq/", "/about/", "/service-area/",
+                               "/services/microchipping/"), "2026-12-26"))
 entries = ""
 for path in pages:
     stamp = f"<lastmod>{modified[path]}</lastmod>" if path in modified else ""

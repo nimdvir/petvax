@@ -24,18 +24,18 @@ class Fee:
 HOUSE_CALLS = (
     Fee("Visiting Vet NYC", "https://www.visitingvetnyc.com/faq.html",
         "House call and exam for annual vaccinations", 220, None,
-        "Vaccines cost extra.", date(2026, 12, 24)),
+        "Vaccines cost extra.", date(2026, 12, 26)),
     Fee("Village House Call Vet", "https://www.villagehousecallvet.com/faq-s/",
-        "Standard house-call exam", 300, 48,
-        "Travel costs extra. Puppy, kitten and recheck fees differ.", date(2026, 12, 24)),
+        "Standard house-call exam for an adult pet", 300, 48,
+        "Travel costs extra. Vaccines range from $48 to $95. Puppy and kitten wellness visits start at $225 before vaccines and travel.", date(2026, 12, 26)),
 )
 CLINICS = (
     Fee("Upper West Side", "https://stores.petco.com/ny/new-york/vaccinations-newyork-ny-1750.html",
         "Vetco in-clinic rabies vaccine", None, 43,
-        "License fees and taxes may apply.", date(2026, 12, 24)),
+        "License fees and taxes may apply.", date(2026, 12, 26)),
     Fee("Turtle Bay", "https://stores.petco.com/ny/new-york/vaccinations-newyork-ny-3746.html",
         "Vetco in-clinic rabies vaccine", None, 45,
-        "License fees and taxes may apply.", date(2026, 12, 24)),
+        "License fees and taxes may apply.", date(2026, 12, 26)),
 )
 REVIEW_INTERVAL = timedelta(days=31)
 
@@ -86,7 +86,7 @@ def render(price: int, *, today: date | None = None) -> str:
       </div>
       <dl class="fee-chart">{rows}</dl>
       <div class="comparison-notes">
-        <p class="fine">Published starting prices are provided for comparison. Providers may offer different examination and clinical services. Vaccine selection, travel and other services may affect total costs. Verify current pricing directly with each provider.</p>
+        <p class="fine">These services are not equivalent. The two veterinary practices charge for a veterinarian’s exam and also offer testing and treatment. A PetVax visit is limited to a pre-vaccination assessment and vaccination. It does not replace a comprehensive exam, and PetVax is not the lowest-cost choice for every pet. Vaccine selection, travel and other services may affect total costs. Verify current pricing directly with each provider.</p>
         <details><summary>Can a clinic visit cost less?</summary>
           <p>Yes. If you can travel, Vetco lists in-clinic rabies vaccines for {locations}. These prices cover the vaccine alone. {escape(CLINICS[0].extra)}</p>
         </details>
