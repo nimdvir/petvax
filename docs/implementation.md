@@ -13,6 +13,8 @@ Checks ran December 27 UTC. [PR 7](https://github.com/nimdvir/petvax/pull/7) mer
 | `website/check.py` | Fails the build if the former surname spelling appears in any public file. Checks the identity statement and 404 page. |
 | `docs/` | This report, UTM conventions and the professional review entry. |
 
+**Follow-up releases.** [PR 8](https://github.com/nimdvir/petvax/pull/8) recorded these results in [run 52050571258](https://github.com/nimdvir/petvax/actions/runs/52050571258). [PR 9](https://github.com/nimdvir/petvax/pull/9) made interaction events the default in [run 52050889396](https://github.com/nimdvir/petvax/actions/runs/52050889396). All 98 public files matched the build after each. IndexNow then received the eight pages dated December 26 once and returned HTTP 200, which confirms receipt only.
+
 ### 1. Implemented and independently verified
 
 **Production files.** All 98 public files returned HTTP 200 and matched the build byte for byte with unique query strings and no-cache headers. 88 were CDN misses. None carried X-Robots-Tag or the former spelling. HTTP, apex and slashless URLs redirect with 301 to the canonical address.
@@ -69,7 +71,7 @@ The owner approved measuring these events by default on December 26, 2026, repla
 
 ### 2. Implemented but awaiting deployment
 
-None.
+**GTM Preview.** The tag guard rejects unknown URL parameters, which also rejected the `gtm_debug` value Tag Assistant adds. A failing test reproduced this. The guard now accepts `gtm_debug` only as a 13-digit timestamp. Any other value or extra parameter, Off and Global Privacy Control still block the tag. Until this is deployed, turn off “Include debug signal in the URL” in Preview. The Tag Assistant connection itself has not been tested.
 
 ### 3. Requires authenticated account access
 
