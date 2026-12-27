@@ -9,7 +9,7 @@ class Business:
     base: str = "https://www.petvax.org"
     phone: str = "+13476440551"
     area: str = "Hell’s Kitchen and surrounding neighborhoods in Manhattan, NYC"
-    person: str = "Michael Christian Anderson, LVT, VTS"
+    person: str = "Michael Christian Andersen, LVT, VTS"
     visit: int = 75
     additional: int = 75
     includes: str = "House call, pre-vaccination assessment and one vaccine for one pet"
@@ -19,7 +19,7 @@ class Business:
                           "subject to required professional authorization.")
     chip: str = "Confirm microchipping availability, price and any visit fees before booking."
     instagram: str = "https://www.instagram.com/petvaxnyc/"
-    verified: str = "2026-12-24"  # visit terms, contact, scope and service area only
+    verified: str = "2026-12-26"  # owner-confirmed name spelling, visit terms, contact and service area only
     # Require independent verification before publishing other profiles, credentials or fees.
     review_url: str = ""
     referral_enabled: bool = False
@@ -28,6 +28,16 @@ class Business:
     @property
     def display_phone(self):
         return f"({self.phone[2:5]}) {self.phone[5:8]}-{self.phone[8:]}"
+
+    @property
+    def international_phone(self):
+        return f"+1-{self.phone[2:5]}-{self.phone[5:8]}-{self.phone[8:]}"
+
+    @property
+    def identity(self):
+        """Positive identity signals. Avoid naming unrelated brands on public pages."""
+        return (f"{self.name} is an at-home dog and cat vaccination and microchipping service in "
+                f"{self.area}. Its only official website is {self.base}/.")
 
     @property
     def pricing(self):
@@ -53,14 +63,14 @@ class Business:
     def summary(self, pages):
         return f"""# {self.name}
 
-At-home dog and cat vaccinations and microchipping in {self.area}.
+{self.identity}
 
-[About {self.person}]({self.base}/about/) · [Official Instagram]({self.instagram})
+Practitioner: [{self.person}]({self.base}/about/) · [Official Instagram]({self.instagram})
 
 {self.pricing} {self.chip}
 {self.eligibility} {self.documentation}
 
-Text {self.phone} (preferred) or [request a visit]({self.book}).
+Text {self.international_phone} (preferred) or [request a visit]({self.book}).
 Appointments require confirmation. No emergency care.
 Service, pricing and contact details checked {self.verified}.
 
@@ -88,7 +98,7 @@ def schema(path, title, description, questions):
     ]
     graph = [
         {**org, "@type": "Organization", "name": b.name, "url": b.base + "/",
-         "telephone": b.phone, "areaServed": b.area, "sameAs": [b.instagram],
+         "disambiguatingDescription": b.identity, "telephone": b.phone, "areaServed": b.area, "sameAs": [b.instagram],
          "logo": b.base + "/assets/logo-small.jpeg", "image": b.base + "/assets/visit.jpg",
          "contactPoint": {"@type": "ContactPoint", "telephone": b.phone, "url": b.book,
                           "contactType": "Appointment requests", "description": "Text preferred. Appointments require confirmation."},

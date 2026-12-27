@@ -92,14 +92,17 @@ for mode in ('legacy','office','preview'):
     assert info['documentation']==business.documentation and info['offer']['includes']==business.includes
     summary=(out/'llms.txt').read_text()
     assert summary.startswith('# PetVax NYC\n') and len(summary.encode()) < 10_000
-    for fact in (business.pricing,business.documentation,business.book,business.phone,business.area,business.verified,business.person,business.instagram):
+    for fact in (business.pricing,business.documentation,business.book,business.international_phone,business.identity,business.area,business.verified,business.person,business.instagram):
         assert fact in summary, fact
     assert not any(name in summary for name in ('/referrals/', 'confirmation-', 'GPTBot'))
     assert not business.referral_enabled and '/referrals/' not in routes
     confirmations={f for f in files if f.startswith('confirmation')}
     assert len(confirmations)==4
     assert all('content="noindex"' in (out/f).read_text() and 'gtm.js' not in (out/f).read_text() for f in confirmations)
-    assert {p for p in files if p.endswith('.html')} == confirmations | {r[1:]+('index.html' if r.endswith('/') else '') for r in routes}
+    missing=(out/'404.html').read_text()
+    assert 'content="noindex,nofollow"' in missing and 'gtm.js' not in missing
+    assert not any('Anderson' in (out/f).read_text() for f in files if f.endswith(('.html','.json','.txt','.xml')))
+    assert {p for p in files if p.endswith('.html')} == {'404.html'} | confirmations | {r[1:]+('index.html' if r.endswith('/') else '') for r in routes}
     if mode=='preview':
         assert (out/'robots.txt').read_text()=='User-agent: *\nDisallow: /\n' and KEY+'.txt' not in files
     else:
@@ -120,8 +123,8 @@ for mode in ('legacy','office','preview'):
         assert 'class="pet-divider"' in s and 'class="mascot"' in s
         assert 'type="module" src="/site.js?v=20261224b"' in s and not any(url in s for url in art['pets'])
         assert s.count('id="motion"')==s.count('id="loading"')==1
-        assert 'Michael' not in s.replace('Michael Christian Anderson, LVT, VTS', ''), route
-        assert 'Michael Christian Anderson, LVT, VTS' in s, route
+        assert 'Michael' not in s.replace('Michael Christian Andersen, LVT, VTS', ''), route
+        assert 'Michael Christian Andersen, LVT, VTS' in s, route
         assert 'class="site-header" id="navbar"' in s and 'class="header-phone" href="sms:+13476440551"' in s, route
         assert 'class="header-menu" id="mobile-menu"' in s and '<a href="/about/">About</a>' in s, route
         doc=Check()
@@ -131,12 +134,13 @@ for mode in ('legacy','office','preview'):
         assert not any(x in s for x in ['Hell’s Kitchen only','Albany','tailwindcss.com','@action','@provider'])
         org=doc.graph[0]
         assert org['@id']==business.base+'/#practice' and org['@type']=='Organization'
+        assert org['disambiguatingDescription']==business.identity
         assert org['name']==info['name'] and org['sameAs']==info['profiles'] and org['telephone']==info['phone']
         offers=org['hasOfferCatalog']['itemListElement']
         assert [o['price'] for o in offers]==[75,75] and all(o['priceCurrency']=='USD' for o in offers)
         assert doc.description and doc.graph[2]['description']==doc.description
         assert not any(v in s for v in ('Dr. ', 'DVM', 'aggregateRating', 'streetAddress', 'openingHours', 'Good Neighbors, Happy Pets', '$10 credit', 'name="referral_code"', 'petvax.ai','health exam','@quote','@code','@area','@records')),route
-        assert doc.graph[3]['name']==business.person and 'Andersen' not in s
+        assert doc.graph[3]['name']==business.person and 'Anderson' not in s
         assert 'noai' not in s.lower() and 'nosnippet' not in s.lower()
         if route=='/partners/':
             targets=[urlsplit(href) for href in doc.outbound if 'utm_source=partnership' in href]
