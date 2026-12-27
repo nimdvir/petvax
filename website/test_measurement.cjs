@@ -107,6 +107,16 @@ assert.deepEqual(byDefault.slice(0,3), ['sms_click','booking_click','pricing_vie
 assert.equal(storage.size, 0);
 assert.equal(load('index.html',labels,null,true).data.length,0);
 assert.equal(load('pricing/index.html').link.search,'');
+// Tag Assistant adds a numeric gtm_debug value. Nothing else unrecognized may load the tag.
+const tagged = (query, consent = null, gpc = false) =>
+  load('index.html', query, consent, gpc).data.some(item=>item.event === 'gtm.js');
+assert.equal(tagged('?gtm_debug=1798341885738'), true);
+assert.equal(tagged(labels+'&gtm_debug=1798341885738'), true);
+for (const query of ['?gtm_debug=synthetic', '?gtm_debug=', '?gtm_debug=2125550100', '?gtm_debug=1798341885738&email=synthetic']) {
+  assert.equal(tagged(query), false);
+}
+assert.equal(tagged('?gtm_debug=1798341885738', 'no'), false);
+assert.equal(tagged('?gtm_debug=1798341885738', null, true), false);
 for (const query of ['?utm_source=custom','?utm_medium=organic','?utm_source=gbp&utm_source=apple']) {
   assert.equal(load('index.html',query).link.search,'');
 }

@@ -36,6 +36,7 @@ index=(root/'index.html').read_text()
 gtm='' if preview else re.search('<!-- Google Tag Manager -->.*?<!-- End Google Tag Manager -->',index,re.S)[0]
 # GTM's current container can inspect form fields. Keep it outside intake and
 # confirmation pages, and never bootstrap it on unrecognized URL parameters.
+# The only exception is Tag Assistant's millisecond timestamp for GTM Preview.
 campaigns = {
     'utm_source': ['gbp','yelp','bing','chatgpt','google','instagram','facebook','pawprice',
                    'referral','apple','nextdoor','partnership','groupon'],
@@ -54,7 +55,8 @@ guard = """if (window.petvaxAnalyticsConsent !== false &&
   !document.referrer.includes('?') &&
   /^(#(main|services|pricing|schedules|about|contact-form))?$/.test(location.hash) &&
   [...new URLSearchParams(location.search)].every(([key, value]) =>
-    Object.hasOwn(window.petvaxLabels, key) && window.petvaxLabels[key].includes(value))) """
+    (Object.hasOwn(window.petvaxLabels, key) && window.petvaxLabels[key].includes(value)) ||
+    (key === 'gtm_debug' && /^[0-9]{13}$/.test(value)))) """
 gtm = gtm.replace('<script>', '<script>' + guard)
 art=json.loads((art_dir/'animations.json').read_text())
 shutil.copyfile(art_dir/'visit.svg',out/'assets/visit.svg')

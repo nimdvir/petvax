@@ -96,7 +96,7 @@ Use [Instagram](https://www.petvax.org/book.html?utm_source=instagram&utm_medium
 
 ### UTM conventions
 
-Use lowercase approved values only. Any other value or parameter stops the Google tag from loading on that visit. Always set `utm_campaign=local`.
+Use lowercase approved values only. Any other value or parameter stops the Google tag from loading on that visit. The exception is the numeric `gtm_debug` value from GTM Preview. Always set `utm_campaign=local`.
 
 | Channel | `utm_source` | `utm_medium` | `utm_content` |
 |---|---|---|---|
