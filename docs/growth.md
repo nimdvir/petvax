@@ -94,6 +94,20 @@ Tailor the opening to the recipient. For property managers, suggest a resident g
 
 Use [Instagram](https://www.petvax.org/book.html?utm_source=instagram&utm_medium=social&utm_campaign=local), [Apple](https://www.petvax.org/?utm_source=apple&utm_medium=organic&utm_campaign=local), [Bing](https://www.petvax.org/?utm_source=bing&utm_medium=organic&utm_campaign=local) or [Nextdoor](https://www.petvax.org/?utm_source=nextdoor&utm_medium=community&utm_campaign=local) links. Other approved source labels include `gbp`, `yelp`, `facebook` and `pawprice`. Reserve `referral` and `groupon` for approved use. Never encode individual or household identifiers. The default setting forwards approved labels directly to booking. Only extra measurement consent enables tab storage across pages. Off and Global Privacy Control suppress forwarding.
 
+### UTM conventions
+
+Use lowercase approved values only. Any other value or parameter stops the Google tag from loading on that visit. Always set `utm_campaign=local`.
+
+| Channel | `utm_source` | `utm_medium` | `utm_content` |
+|---|---|---|---|
+| Google Business Profile, Apple, Bing Places | `gbp`, `apple`, `bing` | `organic` | Omit |
+| Directories | `yelp`, `pawprice` | `referral` | Omit |
+| Social | `instagram`, `facebook` | `social` | Omit |
+| Nextdoor | `nextdoor` | `community` | Omit |
+| Partners | `partnership` | `community` | `residents`, `petcare`, `daycare`, `adoption` or `newsletter` |
+
+Example `https://www.petvax.org/book.html?utm_source=yelp&utm_medium=referral&utm_campaign=local`. Booking links work, but the booking page loads no analytics, so link to a marketing page when a visit must appear in GA4. New sources need an entry in `campaigns` in `website/build.py` first. Never put names, phone numbers or client codes in a link.
+
 ## Monthly review • 15th of the month
 
 - Compare the last 28 days to the previous 28 for indexed pages, organic clicks, impressions, CTR, [Google generative AI performance](https://support.google.com/webmasters/answer/16984139), Bing citations where available, profile activity, SMS clicks, booking starts and confirmed submissions. Track completed visits and revenue only in authorized aggregate reports. Mark unavailable measurements as unknown.
